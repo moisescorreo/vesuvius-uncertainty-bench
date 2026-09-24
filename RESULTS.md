@@ -94,7 +94,8 @@ On the single clean-text segment: **0.7288**.
 ## R5 — The permutation null is not safe (reproduced live)
 
 `python scripts/null_comparison.py --windows 8 --n-perm 99 --n-mos 99`
-(seed 1903, 8 dispersed 29 mm windows per substrate, **no text present**)
+(seed 1903, 8 dispersed 29 mm windows per substrate, **no known text**; the
+PHerc0009B rows are under re-check, see the note below the table)
 
 | substrate | judge | n | max `z_perm` | max `z_mos` | FPR perm @Z=4 | FPR mos @Z=4 |
 |---|---|---|---|---|---|---|
@@ -106,6 +107,14 @@ On the single clean-text segment: **0.7288**.
 Published campaign at full strength (n = 55 windows, n_mos = 199):
 PHerc1203 max `z_perm` 12.24 vs `z_mos` 2.50, **30.9 %** of text-free windows
 clearing Z = 4 by permutation; PHerc0009B max `z_perm` 16.84 vs `z_mos` 3.52.
+
+> **Re-check pending (2026-09-24).** On 2026-09-15 the Challenge published an
+> ink prediction (`20260417190342`, computed at 2.401 µm/77 keV) on the exact
+> PHerc0009B segment used here, `20250919123506`. Its 1/8-scale preview shows
+> no legible lines, but our windows have not been cross-checked against it, so
+> text-free is an assumption for PHerc0009B until they are. PHerc1203 carries
+> no published label; the finding stands on it alone. Details:
+> `validation/README.md` §1.
 
 Canvas nulls fabricate line rhythm: `z_mos` to **7.61**, `z_perm` to **22.23**,
 p at the 1/200 floor.

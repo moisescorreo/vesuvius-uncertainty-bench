@@ -64,6 +64,34 @@ need this glossary unless you open the raw JSON.
 | `constancia` | attestation — a note recording what was NOT done |
 | `holdout` | holdout (same word) |
 
+## `audit/data/` keys (R11, two-generator agreement)
+
+The three R11 files added the vocabulary below. `g1`/`gen1` is
+`20260417190342`, `g2`/`gen2` is `20260709123958`.
+
+| Spanish key | English |
+|---|---|
+| `__constancia__`, `__nota__` | attestation / note (see `constancia` above) |
+| `generadores` | the two generators |
+| `catalogo` | what the catalogue contained when measured (`n_segmentos_con_ambos` = segments carrying both generators; `n_solo_gen2` = segments with gen2 only; `por_muestra` = per sample; `rejilla` = grid) |
+| `medicion_fina` | full-resolution measurement (`seleccion` = selection; `banda` = agreement band; `comparacion_con_nuestro_techo` = comparison with our ceiling) |
+| `barrido_ds8_todo_el_corpus` | sweep over the whole dual corpus on the 1/8-scale lossy JPEG previews — context that the fine band is not a lucky draw, not the result (`que_es` = what it is; `n_ok` = segments processed) |
+| `techos_propios` | our own ceilings from earlier rounds (`congelado` = frozen checkpoint) |
+| `procedencia_gold113` | provenance of the `gold113` labels (`n_etiquetas_en_disco` = labels on disk; `de_gen1` / `de_gen2` = from each generator; `hallazgo` = finding; `verificacion_rederivacion` = re-derivation check) |
+| `impacto_en_el_paquete` | impact on this package (which shipped numbers move) |
+| `swap_de_etiqueta` / `swap` | label swap: same reader and map, label from the other generator |
+| `forma` | letter form (per-letter z; `referencias_congeladas` = frozen references; `control_contexto_exacto` = exact-context control) |
+| `rutas` | paths to the run records (`inventario` = inventory; `acuerdo_bruto` = raw agreement; `mapas_113` = 113 keV maps) |
+| `segmento` / `seg` | segment |
+| `lector` / `por_lector` | reader / per reader |
+| `resumen` | summary (`media_delta` = mean delta; `abs_media` = mean absolute delta) |
+| `nota_r21` | note carried over from round 21 |
+| `n_letras_g1`, `n_letras_g2` | letters counted against each generator's label |
+| `mismo_volumen` | both generators ran on the same volume |
+| `rejilla_comun`, `um_rejilla_comun` | common grid, and its µm per pixel |
+| `huella_frac_g1`, `huella_frac_g2`, `huella_IoU` | footprint (valid-area) fraction of each generator, and their IoU |
+| `um_g2_efectivo` | gen2's effective µm per pixel after rendering level |
+
 ## Verdict vocabulary
 
 | term | meaning |

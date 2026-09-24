@@ -5,7 +5,7 @@
     python scripts/audit_provenance.py --fetch      # fetch the live catalogue
     python scripts/audit_provenance.py --fetch --out audit/data/provenance.json
 
-Claims checked (see audit/REPORT.md):
+Claims checked (see audit/README.md):
 
   C-A1  a single model generated the published ink labels for the >100 keV
         evaluation corpus;
@@ -91,18 +91,22 @@ def main():
 
     labelled = [s for s in FOCUS if rep["focus_corpus"][s]["n_ink_artifacts"] > 0]
 
-    # C-A1 is a claim about the 116 keV corpus specifically -- the only sample
-    # with surface volumes at 8.640 um / 116 keV, i.e. the stand-in for the
-    # prize scrolls. That is where "no second opinion exists" bites.
-    kev116 = "PHerc0343P"
-    g116 = rep["focus_corpus"][kev116]["generator_model_ids"]
-    c1 = g116 == [EXPECTED_GENERATOR]
+    # C-A1 is a claim about the 116 keV corpus specifically -- the labelled
+    # samples with surface volumes at 8.640 um / 116 keV, i.e. the stand-in for
+    # the prize scrolls. That is where "no second opinion exists" bites.
+    # PHerc0343P (gold116) must be among them; the bundled snapshot has only
+    # it, the live catalogue has added PHerc0009B (2026-09-15).
+    kev116 = [s for s in labelled
+              if any(k == 116.0 for _, k in rep["focus_corpus"][s]["surface_volume_grids"])]
+    g116 = sorted({g for s in kev116
+                   for g in rep["focus_corpus"][s]["generator_model_ids"]})
+    c1 = "PHerc0343P" in kev116 and g116 == [EXPECTED_GENERATOR]
     ok &= c1
     print(f"  [{'PASS' if c1 else 'FAIL'}] C-A1  exactly ONE generator for the "
-          f"116 keV corpus ({kev116})  -> {g116}")
+          f"116 keV corpus ({', '.join(kev116) or '-'})  -> {g116}")
 
     # Not a pass/fail: an observation about the rest of the corpus, which moves.
-    others = sorted({g for s in labelled if s != kev116
+    others = sorted({g for s in labelled if s not in kev116
                      for g in rep["focus_corpus"][s]["generator_model_ids"]})
     extra = [g for g in others if g != EXPECTED_GENERATOR]
     print(f"  [note] generators elsewhere in the focus corpus: {others}")
@@ -112,8 +116,9 @@ def main():
             c = rep["focus_corpus"][s]
             if len(c["generator_model_ids"]) > 1:
                 print(f"           {s}: {c['n_distinct_generators']} generators "
-                      f"-> per-segment agreement is now MEASURABLE here, and "
-                      f"nobody has measured it")
+                      f"-> per-segment agreement measured in RESULTS.md R11 "
+                      f"(114 dual segments, closed 2026-08-16); re-measure if "
+                      f"the dual corpus has grown")
 
     computed = sorted({k for s in labelled
                        for _, k in rep["focus_corpus"][s]["label_computed_on"]})

@@ -16,15 +16,15 @@ above 100 keV**
 
 ## Summary (200 words)
 
-The Challenge's 2026 open problems state that "label quality is now one of the
-main unwrapping bottlenecks" and that "better diagnostics matter just as much as
-better models". This package is exactly that: diagnostics, shipped labels, and
-every claim backed by a runnable script.
+The Challenge's 2026 open problems list "the ink labels may not match the true
+location of the ink signal" among reasons ink models may not generalise, and
+conclude "better diagnostics matter just as much as better models". This
+package is exactly that: diagnostics and shipped labels, every claim backed by
+a runnable script.
 
-**Controlled experiment.** Holding architecture, loss and schedule fixed and
-varying only the label: training on 113/116 keV model-generated labels leaves
-letter form absent (median z per letter 0.58 → −0.03…−0.22, contrast 2.96 →
-0.42), while the identical recipe on human 54 keV labels installs it (z −0.04 →
+**Controlled experiment.** Same architecture, loss and schedule; only the label
+varies: training on 113/116 keV model-generated labels leaves letter form
+absent (median z per letter 0.58 → −0.03…−0.22, contrast 2.96 → 0.42), while the identical recipe on human 54 keV labels installs it (z −0.04 →
 1.66, AUC 0.61 → 0.83). The bottleneck is the labels.
 
 **Error bar.** Two generators agree at AUC 0.860 ± 0.047; swapping the label
@@ -38,11 +38,13 @@ public checkpoints: AUC 0.57 ± 0.04, none separating from a substrate baseline.
 a mosaic null holds, catching a real false positive.
 
 **Renderer.** Correlation 1.00000 with official renders, fetching 6.4 GB of a
-589 GB volume; renders a 29 mm PHerc1203 surface on a laptop. All open source
-and runnable today.
+589 GB volume; renders a 29 mm PHerc1203 surface on a laptop. All open source.
 
-*(≈200 words. Both quotations verified verbatim against
-scrollprize.org/2026_open_problems.)*
+*(≈200 words. Both quotations re-verified verbatim on 2026-09-24 against the
+page source, `ScrollPrize/villa` `scrollprize.org/docs/37_2026_open_problems.md`,
+§3 "Ink recovery". The earlier opener quoted "label quality is now one of the
+main unwrapping bottlenecks"; that sentence is in §2 and is about **surface**
+labels for unwrapping, not ink labels, so it was dropped.)*
 
 ---
 
@@ -97,14 +99,14 @@ scrollprize.org/2026_open_problems.)*
   own diagnostics, both corrected retroactively rather than quietly. **Nine
   rounds of judgement, zero claims about the material.**
 
-- **Positioning, stated plainly.** villa PR #1457 (August 2026) now ships
-  `tifxyz_label_transfer`, which performs the same label-transfer operation
+- **Positioning, stated plainly.** villa PR #1457 (August 2026, revised by
+  #1740 in September) ships `tifxyz_label_transfer`, which performs the same label-transfer operation
   used to build these labels — via 3D geometry and nearest-neighbour sampling,
   where ours uses the shared-mesh `(u,v)` and area-averaging appropriate to a
   4.23× reduction of a continuous probability map. For the general case their
   tool is better, and `benchmark/README.md` says so and tabulates the
-  differences, including their caveat about uncorrectable 2D canvas offsets —
-  which is the most likely place our transfer is wrong. **The contribution here
+  differences, including their caveat that a canvas offset cannot be detected
+  from geometry alone — which is the most likely place our transfer is wrong. **The contribution here
   is not the transfer.** It is what the transfer was for: the benchmark, the
   measured ceiling against it, the provenance audit, and the inter-generator
   error bar.
@@ -127,7 +129,8 @@ scrollprize.org/2026_open_problems.)*
 
 - **A reproducible provenance audit.** Verified live from the Challenge's own
   `metadata.json`: one generator (`20260417190342`) produced every published
-  ink label on the only 8.640 µm/116 keV sample; the labels were never computed
+  ink label at 8.640 µm/116 keV (PHerc0343P, and since September PHerc0009B,
+  from the same generator); the labels were never computed
   at 113/116 keV (which makes them independent of that signal — a widely
   repeated claim to the contrary is false); the "holdout" sample sits in the
   generator's `compatible_samples`. Measured consequence: fine-tuning against
@@ -152,7 +155,8 @@ scrollprize.org/2026_open_problems.)*
 - **Power curves that bound what can be claimed.** Injecting real human text at
   measured contrast into real substrate: no judge reaches power 0.50 anywhere on
   the grid. X₈₀ > 7.15 at 113 keV on a 29.21 mm window; not reached up to
-  c = 4.0 at 116 keV on 29.03 mm. Two substrates, two energies, same wall — and
+  c = 4.0 at 116 keV on 29.03 mm. Two substrates, two energies, same wall (the
+  116 keV substrate is under re-check, see notes) — and
   the binding constraint is **window extent, not reader contrast**, so no reader
   improvement rescues a negative on windows this size.
 
@@ -189,13 +193,16 @@ scrollprize.org/2026_open_problems.)*
 
 ## Fit against the published criteria
 
-Verified quotations, for the submitter's confidence — do not paraphrase these
+Verified quotations (re-checked 2026-09-24 against the page sources in
+`ScrollPrize/villa`), for the submitter's confidence — do not paraphrase these
 as if they were ours.
 
 | published criterion | how this package meets it |
 |---|---|
-| *"label quality is now one of the main unwrapping bottlenecks"* (2026 open problems, §2) | R9 measures that bottleneck causally — same recipe, only the label varied — and R11 puts a ±0.036 AUC / ±0.40 `c` error bar on it. |
+| *"the ink labels may not match the true location of the ink signal"* (2026 open problems, §3, one of the listed reasons ink models may not generalise) | R9 tests that failure mode causally — same recipe, only the label varied — and R11 puts a ±0.036 AUC / ±0.40 `c` error bar on every single-label evaluation. |
 | *"better diagnostics matter just as much as better models"* (2026 open problems, §3) | The whole package is diagnostics: a benchmark, a provenance audit, and judges with a bounded false-positive rate. We ship no new reader. `docs/CASE_STUDY.md` shows the diagnostics working: four instrument failures caught before any number was published. |
+| *reliably tell "no ink" apart from "no ink recovered yet"* (2026 open problems, §6) | The power curves answer this for line judges: on ~29 mm windows X₈₀ is not reached anywhere on the measured grid, so a negative there can only mean "no ink recovered yet", never "no ink". |
+| *"detecting failure-cases of existing methods on real scroll data"* (Progress Prizes, "insightful, actionable") | Each headline is one: the permutation null's false positive on a sealed PHerc1203 map, fine-tuning against the published labels collapsing 54 keV performance to chance, and public checkpoints not separating from a substrate baseline at 116 keV. |
 | *"released or open-sourced early"* (Progress Prizes) | MIT code, CC BY-NC labels, complete on submission — not a promise of a later release. |
 | *"Actually get used"* + *"well documented"* (Progress Prizes) | Four worked examples, three of which need no network and no GPU; every claim maps to a command in `docs/CLAIMS.md`; labels ship in-repo so the benchmark runs on a clone. |
 | *"real data"* (Progress Prizes) | Every number is measured on published Challenge scans and labels. No synthetic benchmark anywhere. |
@@ -210,8 +217,11 @@ validation methodology as the findings it enables.
 
 ## Notes for the submitter
 
-- Nothing in this repository has been published, pushed or shared. The
-  repository is local only.
+- The repository has been public at
+  https://github.com/moisescorreo/vesuvius-uncertainty-bench since 2026-08-29.
+  It is not among the August 2026 Progress Prize winners (published
+  2026-09-07). The September deadline is 2026-09-30, 11:59pm Pacific, through
+  the September form linked on scrollprize.org/prizes.
 - No scroll data is redistributed. The 42 MB of shipped labels are derived
   arrays under CC BY-NC 4.0 with the EduceLab-Scrolls citation
   (arXiv:2304.02084) and the Challenge data terms attached.
@@ -228,6 +238,23 @@ validation methodology as the findings it enables.
   not remove it.
 - Follow-ups the package names and does **not** claim: distilling against the
   second generator, and full-resolution agreement on PHerc1667/PHerc0814.
+- **Open items as of 2026-09-24** — known to us, not yet resolved; expect a
+  reviewer to raise them:
+  - The PHerc0009B substrate used as text-free now carries a published ink
+    prediction (2026-09-15). Re-check pending; the null finding stands on
+    PHerc1203 (README caveat 7, `validation/README.md` §1).
+  - Erwin Nieuwlaar's August-winning submission (`Nieuwlaar/ink9um-dense-native`) reports
+    that dense pseudo-labels on native 113 keV scans lift the best public model
+    by four AUC points on a held-out PHerc0139 segment. That reads against
+    R9's headline; the repository does not yet reconcile the two (different
+    sample, dense teacher labels, AUC rather than per-letter z).
+  - The ceiling table predates KLAVIS's `ink9um-dense` and Nieuwlaar's
+    checkpoints; "ceiling of eleven public checkpoints" is true of those
+    eleven, not of today's public state of the art.
+  - Nothing is evaluated on the official `ink-labels` (2026-07) dataset, which
+    the Progress Prize criteria ask ink-detection work to use.
+  - No community-usage signals yet (no issues, stars or forks): *"Actually get
+    used"* is currently the weakest criterion.
 - If a demo is wanted, `python scripts/null_comparison.py --windows 8` runs on
   bundled data in a few minutes and reproduces the headline finding on a
   laptop with no downloads.

@@ -141,15 +141,17 @@ Provenance is not folklore; it is in the Challenge's own catalogue.
 
 - **A single model, `20260417190342`** (`new_canon_autoresearch_recipe`,
   ResNet3D-152 + 3D decoder, `target_resolution_um = [2.0, 3.0]`), produced
-  **every** published ink label on PHerc0343P — the only sample with surface
-  volumes at exactly 8.640 µm/116 keV, and therefore the stand-in for the prize
-  scrolls. Eight of eight segments, same checkpoint, same tiling parameters:
-  one batch run, and **no second opinion exists to check it against**. (At
-  113 keV a second generator, `20260709123958`, has recently appeared on 2 of
-  our 10 `gold113` segments and on 37 of 38 PHerc0139 segments. The audit script
-  reports this as it finds it — the catalogue is a moving target, and measuring
-  where the two generators disagree is the cheapest useful experiment we can
-  name.)
+  **every** published ink label on PHerc0343P — when this benchmark was built,
+  the only labelled sample with surface volumes at exactly 8.640 µm/116 keV,
+  and therefore the stand-in for the prize scrolls. Eight of eight segments,
+  same checkpoint, same tiling parameters: one batch run, and **no second
+  opinion exists to check it against**. The live catalogue has since added a
+  second 116 keV sample, PHerc0009B (18 labels published 2026-09-15), and it
+  comes from the **same** generator — so the claim now covers two samples, not
+  one. (At 113 keV a second generator, `20260709123958`, appeared on 2 of our
+  10 `gold113` segments and on 37 of 38 PHerc0139 segments; where the two
+  disagree is measured in [`RESULTS.md` §R11](RESULTS.md). The audit script
+  reports the catalogue as it finds it — it is a moving target.)
 - It was **never run on 113/116 keV data**. On PHerc0343P and PHerc0500P2 it
   ran on the 2.215 µm/111 keV volume; the labels are transferred downstream.
   This cuts both ways and we say so: it means the labels are *independent of
@@ -212,15 +214,22 @@ This is the part we would most like other teams to take.
 **The permutation null is not safe above 100 keV.** Permuting the z-order of a
 surface volume leaves the xy structure of the substrate intact, so a periodicity
 statistic computed against it sees the substrate as signal. On *bare substrate
-with no text*:
+with no known text*:
 
 | Substrate | Energy | max `z_perm` | max `z_mos` (mosaic null) |
 |---|---|---|---|
 | PHerc1203 | 113 keV | **12.24** | 2.50 |
-| PHerc0009B | 116 keV | **16.84** | 3.52 |
+| PHerc0009B¹ | 116 keV | **16.84** | 3.52 |
 
 **30.9 %** of text-free 29 mm windows of PHerc1203 would clear a `Z = 4` claim
 threshold by permutation alone. The block-mosaic null holds in both.
+
+¹ *Under re-check.* On 2026-09-15 the Challenge published an ink prediction
+(generator `20260417190342`, computed at 2.401 µm/77 keV) on this exact segment,
+`20250919123506`. At 1/8 scale it shows scattered blobs with no legible lines,
+but our windows have not yet been cross-checked against it, so "text-free" is
+an assumption here. The finding stands on PHerc1203 alone until they are — see
+[`validation/README.md` §1](validation/README.md).
 
 **Synthetic canvases fabricate the very structure you are testing for.**
 Mosaicking real substrate patches into a larger canvas — a standard way to
@@ -244,9 +253,10 @@ anywhere on the grid:
 | Substrate | Energy | Window | Reader contrast `c` | X₈₀ | Power at top of grid |
 |---|---|---|---|---|---|
 | PHerc1203 | 113 keV | 29.21 × 29.51 mm | 2.59 | **> 7.15** | 0.208 at c = 7.15 |
-| PHerc0009B | 116 keV | 29.03 mm square | 2.59–2.96 | **not reached ≤ 4.0** | 0.375 at c = 4.0 |
+| PHerc0009B¹ | 116 keV | 29.03 mm square | 2.59–2.96 | **not reached ≤ 4.0** | 0.375 at c = 4.0 |
 
-Two substrates, two energies, same wall. Three checks that this is not an
+Two substrates, two energies, same wall (¹ the PHerc0009B substrate is under
+the same re-check as above). Three checks that this is not an
 injection artifact: the *clean-signal* arm (an optimistic upper bound) also
 fails to reach it (0.333/0.25 at c = 4.0); the realised contrast tracks nominal
 (1.52/2.00/2.61/3.03/3.97), so the axis is honest; and the two substrates
@@ -297,14 +307,23 @@ We would rather you find these here than in a footnote.
    113 keV; the reader and z-window were selected on those same segments, so
    the reported contrast is slightly optimistic.
 6. **The ceiling table is for frozen public checkpoints.** It is a statement
-   about what is publicly available today, not a claim that 116 keV ink
-   detection is impossible.
+   about what was publicly available when it was measured (August 2026), not a
+   claim that 116 keV ink detection is impossible. It does **not** yet include
+   checkpoints published since, notably KLAVIS's `ink9um-dense` and
+   `Nieuwlaar/ink9um-dense-native`, both trained on dense pseudo-labels; the
+   latter's August submission reports large gains for both on a held-out
+   PHerc0139 segment at native 113 keV.
+7. **The PHerc0009B substrate is under re-check.** It was used as text-free
+   116 keV substrate (§4). Since 2026-09-15 the Challenge publishes an ink
+   prediction on that same segment; until our windows are cross-checked
+   against it, the permutation-null and power results rest on PHerc1203.
 
 ---
 
 ## Reproducibility
 
-- Python **3.11+** (developed on 3.14), dependencies pinned in
+- Python **3.12+** (developed on 3.14; the pinned numpy, scipy, zarr and
+  tifffile all require ≥ 3.12), dependencies pinned in
   [`requirements.txt`](requirements.txt).
 - All seeds are fixed in code and echoed into every output JSON.
 - Every claim maps to a script, a seed and an expected checksum in

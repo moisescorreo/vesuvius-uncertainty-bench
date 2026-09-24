@@ -56,8 +56,10 @@ each grid is padded to a chunk multiple, so the measured ratio lands at
 ### There is now an official tool for this. Read this before choosing.
 
 **As of villa PR #1457 (August 2026), the Challenge ships
-`vesuvius/src/vesuvius/tifxyz_label_transfer/`** — the same operation: moving
-labels between `tifxyz` flattenings of one physical surface. If you are
+`vesuvius/src/vesuvius/tifxyz_label_transfer/`**, revised by villa PR #1740
+(2026-09-08: transfer radius, mapping preflight, seam validation). It does the
+same operation: moving labels between `tifxyz` flattenings of one physical
+surface. If you are
 transferring labels, **you should probably use theirs**, and this section
 exists so you can tell the two apart rather than assume they agree.
 
@@ -65,7 +67,7 @@ exists so you can tell the two apart rather than assume they agree.
 |---|---|---|
 | correspondence | via **3D geometry** — per-pixel XYZ builds a target→source UV warp | via the **shared mesh**: both surface volumes are published transforms of one `tifxyz`, so `(u,v)` is already common |
 | resampling | **nearest neighbour**; "label values are never blended" | **`INTER_AREA`** area-averaging |
-| guards | re-checks in 3D at every output pixel against a distance threshold; **aborts below 1 % coverage**; canvas offset by band-passed tile-wise phase correlation | V1–V4 published with numbers (see above), including a displaced-control correlation |
+| guards | per-pixel 3D verification within a matching radius (automatic: 75 % of the target's median grid-edge spacing); preflight requires **≥ 1 % sampled coverage** by default; a canvas offset is measured from CT renders and must be passed explicitly (`--label-canvas-offset`), "never applied silently" | V1–V4 published with numbers (see above), including a displaced-control correlation |
 | generality | handles arbitrary flattenings, crops, rotations, flips | **only** valid when both volumes derive from the same published mesh |
 
 Two differences are substantive, not cosmetic:
@@ -78,9 +80,11 @@ Two differences are substantive, not cosmetic:
    is also why the "the label is not binary" warning above exists. If you need a
    binary label, threshold ours with the curation masks; do not assume it was
    ever binary.
-2. **Their caveat lands on us.** Their theory notes that a constant canvas-pixel
-   offset "must be measured from image content and corrected in 2D" because "no
-   single 3D transform can repair it". Our method assumes the shared mesh leaves
+2. **Their caveat lands on us.** Their theory notes that a label image "can be
+   shifted relative to its source TIFXYZ canvas" and that "Geometry alone cannot
+   detect that shift" (wording as of villa #1740; the August text said such an
+   offset "must be measured from image content and corrected in 2D"). Our
+   method assumes the shared mesh leaves
    **no** such offset, and our V3 control is consistent with that for the
    label→label transfer (aligned vs displaced correlation 0.63–0.66 vs
    0.13–0.20). But the audit independently measured a **(−1, −1) cell ≈ 138 µm**

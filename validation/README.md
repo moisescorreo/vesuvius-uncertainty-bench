@@ -29,17 +29,38 @@ wrong — because permuting z leaves the *xy* structure of the substrate
 completely intact. A line-periodicity statistic computed against it treats
 papyrus texture as signal.
 
-Measured on **bare, text-free substrate**, 29 mm windows, no model involved:
+Measured on **bare substrate with no known text**, 29 mm windows, no model
+involved:
 
 | Substrate | Energy | max `z_perm` | max `z_mos` (block mosaic) | windows clearing Z=4 by permutation |
 |---|---|---|---|---|
 | PHerc1203 | 113 keV | **12.24** | 2.50 | **30.9 %** |
-| PHerc0009B | 116 keV | **16.84** | 3.52 | — |
+| PHerc0009B¹ | 116 keV | **16.84** | 3.52 | — |
 
 Nearly a third of blank windows would be reported as a discovery. The mosaic
 null — rebuild the map from randomly sized patches copied from random positions
 of itself, which destroys long-range rhythm while keeping local texture —
 holds on both substrates.
+
+¹ **Under re-check (2026-09-24).** When these numbers were measured
+(2026-08-15) the public catalogue carried no ink label for PHerc0009B. On
+2026-09-15 the Challenge published one on this exact segment,
+`20250919123506`: generator `20260417190342`, computed on the 2.401 µm/77 keV
+surface volume, `ink-detection` TIF plus a 1/8-scale JPEG preview. The preview
+shows scattered blobs and no legible lines, which is not evidence of text, but
+the 29 mm windows used here have not yet been cross-checked against the
+full-resolution prediction. Until they are:
+
+- "text-free" is an **assumption** for PHerc0009B, not a measurement;
+- the permutation-null finding rests on **PHerc1203** (113 keV), which carries
+  no published label and is unaffected;
+- the 116 keV row of the power table in §5 carries the same caveat; we have
+  not established in which direction faint real text in the substrate would
+  bias it.
+
+The check to run: map each window's cells onto the published prediction and
+report the predicted-ink fraction per window, with PHerc0343P's labelled
+windows as the positive reference.
 
 **Rule adopted, in advance**: the mosaic decides, the permutation informs. On
 these substrates `z_perm` is a useful *diagnostic of how much substrate
@@ -133,7 +154,7 @@ and reported the **realised** `c`, not the nominal one.
 | Substrate | Energy | Window | Reader `c` | X₈₀ | power at top of grid |
 |---|---|---|---|---|---|
 | PHerc1203 | 113 keV | 29.21 × 29.51 mm | 2.59 | **> 7.15** | 0.208 at c = 7.15 |
-| PHerc0009B | 116 keV | 29.03 mm square | 2.59–2.96 | **not reached ≤ 4.0** | 0.375 at c = 4.0 |
+| PHerc0009B¹ | 116 keV | 29.03 mm square | 2.59–2.96 | **not reached ≤ 4.0** | 0.375 at c = 4.0 |
 
 **Neither judge reaches power 0.50 anywhere on the grid**, let alone 0.80.
 Three checks that this is not an artifact of the injection:

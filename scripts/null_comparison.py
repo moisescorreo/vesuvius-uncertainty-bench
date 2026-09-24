@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproduce the headline validation finding: the permutation null is not safe.
 
-On text-free substrate the two judges are run against both nulls. The
+On substrate with no known text the two judges are run against both nulls. The
 permutation null routinely clears any sane claim threshold; the block-mosaic
 null does not. Every "positive" a line judge reports against a permutation null
 above 100 keV should be assumed to be substrate until proven otherwise.
@@ -111,7 +111,10 @@ def run(name, n_windows, n_perm, n_mos, seed):
 
 def summarise(rows, z_claim=4.0):
     print("\n" + "=" * 74)
-    print("SUMMARY -- these windows contain NO text. Every z is a false positive.")
+    print("SUMMARY -- no known text in these windows. Every z is a false positive.")
+    print("(PHerc0009B: an ink prediction was published on this segment on\n"
+          " 2026-09-15 and the windows are not yet cross-checked against it;\n"
+          " see validation/README.md section 1. PHerc1203 is unaffected.)")
     print("=" * 74)
     print(f"{'substrate':<20} {'judge':<13} {'n':>3} {'max z_perm':>11} "
           f"{'max z_mos':>10} {'FPR perm':>9} {'FPR mos':>8}")
@@ -129,7 +132,7 @@ def summarise(rows, z_claim=4.0):
             print(f"{sub:<20} {judge:<13} {len(g):>3} {zp.max():>11.3f} "
                   f"{zm.max():>10.3f} {fp:>9.1%} {fm:>8.1%}")
     print("-" * 74)
-    print(f"windows with NO text that the permutation null would call a claim "
+    print(f"windows without known text that the permutation null would call a claim "
           f"at z >= {z_claim}: {bad}")
     print("\nThe mosaic null is what must decide. The permutation null is a\n"
           "diagnostic: it tells you how much substrate structure is present.")
@@ -148,6 +151,8 @@ def print_report():
   PHerc1203  @113 keV : max z_perm 12.24, max z_mos 2.50
                         30.9 % of text-free windows clear Z=4 by permutation
   PHerc0009B @116 keV : max z_perm 16.84, max z_mos 3.52
+                        (under re-check: ink prediction published on
+                        this segment 2026-09-15; validation/README.md s.1)
   canvas nulls        : mosaicked substrate patches FABRICATE line rhythm,
                         z_mos up to 7.61 with p at the 1/200 floor -- never
                         calibrate a line judge on synthetic canvases

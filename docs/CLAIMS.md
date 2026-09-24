@@ -16,7 +16,7 @@ produces it, the seed it uses, and where the evidence lives.
 | **C-B2** | Ceiling at 116 keV = AUC 0.57 ± 0.04; no checkpoint separates from `mean_z` (0.5774) by more than the between-segment sd | `scripts/ceiling_table.py` | n/a | shipped → `benchmark/data/ceiling_gold116.json` |
 | **C-B3** | Best reader on the clean-text holdout = 0.7288; survives residualisation (→ 0.7078) | `scripts/ceiling_table.py --per-segment` | n/a | shipped → same |
 | **C-B4** | Label quality caveats: gold113 blobs (0.161 vs 0.0 in >3 mm² components), 25–104 dropped tiles/segment | `scripts/build_labels.py --report` | n/a | shipped → `benchmark/data/curation_gold113.json` |
-| **C-A1** | One generator (`20260417190342`) for every published ink label on the only 8.640 µm/116 keV sample |  `scripts/audit_provenance.py --fetch` | n/a | shipped snapshot → `audit/data/catalogue_snapshot.json` |
+| **C-A1** | One generator (`20260417190342`) for every published ink label on the 116 keV corpus (PHerc0343P in the snapshot; PHerc0343P + PHerc0009B in the live catalogue since 2026-09-15) |  `scripts/audit_provenance.py --fetch` | n/a | shipped snapshot → `audit/data/catalogue_snapshot.json` |
 | **C-A2** | No >100 keV label was ever computed at 113/116 keV |  `scripts/audit_provenance.py --fetch` | n/a | same |
 | **C-A3** | The 116 keV "holdout" sample is in the generator's `compatible_samples` |  `scripts/audit_provenance.py --fetch` | n/a | same |
 | **C-A4** | Fine-tuning against the label: val ↑ (0.6534→0.6804), holdout ↓ (0.7288→0.6187), 54 keV human-label AUC → 0.50 | (reported, not re-runnable here — needs GPU training) | — | `audit/README.md` §2 |
@@ -28,10 +28,10 @@ produces it, the seed it uses, and where the evidence lives.
 | **C-A10** | R7 sensitivity: pooled `c_reader_113keV` 2.5902 (published, gen2) vs 2.2976 (gen1); Δ −0.29, verdict sign unchanged | (reported) | n/a | `RESULTS.md` §R7, §R11 |
 | **C-A11** | gen2 labels carry more letter form: median z 3.16 vs 0.76, 12/12 paired segments, Δ +2.19 ± 1.15 | (reported) | n/a | shipped → `audit/data/generator_agreement.json` |
 | **C-V1** | Permutation null unsafe: max z_perm 17.4 on text-free substrate, 37.5 % FPR at Z=4; mosaic null 0.0 % | `scripts/null_comparison.py --windows 8 --n-perm 99 --n-mos 99` | 1903 | shipped substrate → `validation/data/substrate/*.npz` |
-| **C-V2** | Full campaign: PHerc1203 max z_perm 12.24 vs z_mos 2.50, 30.9 % FPR; PHerc0009B 16.84 vs 3.52 | `scripts/null_comparison.py --report` | 1717 / 1203 | shipped → `validation/data/power_1203_113kev.json`, `power_0009b_116kev.json` |
+| **C-V2** | Full campaign: PHerc1203 max z_perm 12.24 vs z_mos 2.50, 30.9 % FPR; PHerc0009B 16.84 vs 3.52 (PHerc0009B under re-check: an ink prediction was published on its segment on 2026-09-15; see `validation/README.md` §1) | `scripts/null_comparison.py --report` | 1717 / 1203 | shipped → `validation/data/power_1203_113kev.json`, `power_0009b_116kev.json` |
 | **C-V3** | Canvas nulls fabricate rhythm: z_mos to 7.61, z_perm to 22.23, p at the 1/200 floor | `scripts/null_comparison.py --report` | 1203 | shipped → `validation/data/power_1203_113kev.json` (`prueba_esfuerzo_lienzo`) |
 | **C-V4** | Blocked false positive: z_perm 6.14 (p at floor) vs z_mos 0.502 (p 0.295) | — (sealed-map judgement, reported) | 5 seeds | shipped → `validation/data/verdict_1203.json` |
-| **C-V5** | X₈₀ > 7.15 at 113 keV / 29.21 mm; not reached ≤ 4.0 at 116 keV / 29.03 mm | `scripts/calibrate_judge.py --power` | 1203 / 9000 | shipped → `validation/data/power_*.json` |
+| **C-V5** | X₈₀ > 7.15 at 113 keV / 29.21 mm; not reached ≤ 4.0 at 116 keV / 29.03 mm (116 keV substrate under re-check, as C-V2) | `scripts/calibrate_judge.py --power` | 1203 / 9000 | shipped → `validation/data/power_*.json` |
 | **C-V6** | FPR 0 observed, 95 % upper bounds 1.5–1.9 % | `scripts/calibrate_judge.py --fpr` | 1717 | shipped → `validation/data/fpr_wideband_h0.json` |
 
 ## Checksums

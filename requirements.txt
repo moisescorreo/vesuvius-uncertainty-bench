@@ -1,5 +1,6 @@
 # Vesuvius Uncertainty Bench — pinned runtime.
-# Python 3.11+ (developed and validated on CPython 3.14.4).
+# Python 3.12+ (developed and validated on CPython 3.14.4). numpy 2.5, scipy 1.18,
+# zarr 3.3 and tifffile 2026.7 all require Python >= 3.12.
 #
 # The four required wheels are pure-python or manylinux/macos universal;
 # `pip install -r requirements.txt` reproduces the environment in <1 min,

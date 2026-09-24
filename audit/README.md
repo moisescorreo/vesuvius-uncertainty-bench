@@ -24,10 +24,11 @@ For the corpus that matters here, the answer is: **one**.
 
 ## C-A1 — one generator for the 116 keV evaluation corpus
 
-`PHerc0343P` is the only sample with surface volumes at exactly
-**8.640 µm / 116 keV** — the voxel and energy of PHerc1447, 0268, 0800 and
-1218, i.e. Grand Prize scrolls. All eight of its published ink artifacts come
-from a single model:
+When this audit was run (bundled snapshot, August 2026), `PHerc0343P` was the
+only labelled sample with surface volumes at exactly **8.640 µm / 116 keV** —
+the voxel and energy of PHerc1447, 0268, 0800 and 1218, i.e. Grand Prize
+scrolls. (It is no longer the only one: see *Update, 2026-09-24* below.) All
+eight of its published ink artifacts come from a single model:
 
 | | |
 |---|---|
@@ -66,6 +67,32 @@ traced meshes, and **zero** published ink. It is the natural second independent
 fragment at exactly the prize voxel — and it is *not* in the generator's
 `compatible_samples`, which would make it more independent than anything in
 `gold116` or `gold113`.
+
+### Update, 2026-09-24 (live catalogue)
+
+The paragraph above is superseded and kept as the record of what the snapshot
+said. `python scripts/audit_provenance.py --fetch` now reports:
+
+| sample | labelled segments | `20260417190342` | `20260709123958` | change since snapshot |
+|---|---|---|---|---|
+| PHerc0343P (116 keV grid) | 8 | 8 | 0 | — |
+| PHerc0500P2 (113 keV grid) | **46** | 46 | 2 | +8 segments |
+| PHerc0139 (113 keV grid) | 38 | 38 | 37 | — |
+| PHerc0009B (116 keV grid) | **18** | 18 | 0 | **new**, published 2026-09-15 |
+
+- PHerc0009B now has published 8.640 µm/116 keV surface volumes and 18 ink
+  labels, all from `20260417190342`, computed at 2.401 µm/77 keV — and it has
+  been **added to that generator's `compatible_samples`** (as has PHerc0841).
+  So it is no longer the independent fragment we hoped for above.
+- **C-A1 still holds, and now covers two samples:** every published label on
+  either 116 keV sample comes from the same single generator. The check in
+  `scripts/audit_provenance.py` covers every labelled sample with a 116 keV
+  grid, not only PHerc0343P.
+- PHerc0009B segment `20250919123506` is the substrate used as text-free in
+  `validation/`. It now carries one of these labels; see
+  [`validation/README.md` §1](../validation/README.md).
+- The bundled snapshot is **not** refreshed: `scripts/build_labels.py
+  --rebuild` resolves labels through it, and C-A9 was settled against it.
 
 ## C-A2 — the labels were never computed at 113/116 keV
 

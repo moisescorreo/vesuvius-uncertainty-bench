@@ -30,8 +30,10 @@ python scripts/null_comparison.py --windows 8 --n-perm 99 --n-mos 99
 ```
 
 A few minutes on one core, using the substrate cell grids shipped in
-`validation/data/substrate/`. These windows contain **no text**, so every
-non-zero `z` is a false positive by construction. Expected shape of the result:
+`validation/data/substrate/`. These windows contain **no known text**, so every
+non-zero `z` is a false positive by construction. (PHerc0009B is under re-check:
+an ink prediction was published on its segment on 2026-09-15 — see
+`validation/README.md` §1. PHerc1203 is unaffected.) Expected shape of the result:
 
 ```
 substrate            judge           n  max z_perm  max z_mos  FPR perm  FPR mos
