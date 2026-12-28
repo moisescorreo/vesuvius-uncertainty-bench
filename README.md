@@ -62,6 +62,14 @@ Every script writes JSON and prints a table. Seeds are fixed and printed.
 
 ---
 
+## Latest: PHerc1203
+
+Reader V3 and V4 on the 29 mm surface show **no legible text** in either layer
+direction. See [`docs/PHERC1203_READING.md`](docs/PHERC1203_READING.md). Community
+work used here and planned next: [`docs/COMMUNITY.md`](docs/COMMUNITY.md).
+
+---
+
 ## The four claims
 
 ### 1. A validated renderer that fits a 889 GB volume into a 5 GB download

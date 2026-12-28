@@ -177,6 +177,25 @@ def cmd_render(a):
     return 0
 
 
+def cmd_export(a):
+    """Write a render as an OME-Zarr-style group (level 0, zarr v2, ZYX uint8).
+
+    That is the input inference tools such as ink-sdk take. Layers keep the
+    order of the Challenge's own surface volumes.
+    """
+    import zarr
+    sv = np.load(a.npy, mmap_mode="r")
+    g = zarr.open_group(a.out, mode="w", zarr_format=2)
+    z = g.create_array("0", shape=sv.shape, chunks=(sv.shape[0], 256, 256),
+                       dtype="u1", chunk_key_encoding={"name": "v2",
+                                                       "separator": "/"})
+    for y in range(0, sv.shape[1], 256):
+        z[:, y:y + 256] = np.asarray(sv[:, y:y + 256])
+    g.attrs["layer_order"] = "official-surface-volume"
+    print(f"wrote {a.out}  {sv.shape}")
+    return 0
+
+
 def cmd_verify_lock(a):
     """Render one window twice -- with and without the chunk lock -- and diff.
 
@@ -286,6 +305,10 @@ def main():
             p.add_argument("--y0", type=int, default=None)
             p.add_argument("--x0", type=int, default=None)
 
+    p = sub.add_parser("export", help="render .npy -> zarr group for ink-sdk")
+    p.add_argument("--npy", required=True)
+    p.add_argument("--out", required=True)
+
     p = sub.add_parser("validate")
     p.add_argument("--sample", required=True)
     p.add_argument("--segment", required=True)
@@ -300,7 +323,7 @@ def main():
 
     a = ap.parse_args()
     return {"plan": cmd_plan, "render": cmd_render,
-            "verify-lock": cmd_verify_lock, "validate": cmd_validate}[a.cmd](a)
+            "verify-lock": cmd_verify_lock, "export": cmd_export, "validate": cmd_validate}[a.cmd](a)
 
 
 if __name__ == "__main__":
