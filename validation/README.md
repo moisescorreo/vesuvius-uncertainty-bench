@@ -22,12 +22,19 @@ python scripts/null_comparison.py --report      # published campaign numbers
 
 ## 1. The permutation null is not safe
 
-The natural null for a surface volume is to **permute the z-order** before
-projecting: it destroys any depth-coherent ink signature while preserving the
-marginal distribution. It is used widely, we used it, and above 100 keV it is
-wrong — because permuting z leaves the *xy* structure of the substrate
-completely intact. A line-periodicity statistic computed against it treats
-papyrus texture as signal.
+The obvious null for a line-rhythm statistic is to **permute the rows of the
+map within each column**: it removes any vertical ordering and preserves every
+column's values. It is wrong, because it also destroys all *short-range*
+correlation. Any smooth field then looks structured against it.
+
+This has nothing to do with papyrus or with energy. Aperiodic Gaussian-smoothed
+noise gives `z_perm` up to 13.4 and clears Z = 4 in 5 of 6 draws; unsmoothed
+white noise stays below 0 (`python scripts/null_comparison.py --noise-control`).
+
+> **Correction (2026-12-28).** Earlier versions said this null permuted the
+> *z-order of the surface volume* and failed because it left the xy structure
+> intact. The code never did that. The measurements below stand; the
+> explanation was wrong, and so was tying it to energies above 100 keV.
 
 Measured on **bare, text-free substrate**, 29 mm windows, no model involved:
 

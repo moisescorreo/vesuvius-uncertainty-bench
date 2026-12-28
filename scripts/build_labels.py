@@ -40,6 +40,11 @@ SETS = {
 }
 HOLDOUT = "20250511003658"
 
+# Which published ink map each shipped label came from. The catalogue now lists
+# several per segment, so "the first" or "the last" entry is not a definition.
+GEN1, GEN2 = "20260417190342", "20260709123958"
+SOURCE_MODEL = {"20250628074500": GEN2}          # every other shipped label: GEN1
+
 
 def load_json(rel):
     p = os.path.join(HERE, rel)
@@ -124,7 +129,7 @@ def cmd_verify():
 
     tr = load_json("benchmark/data/transfer_gold113.json")
     if tr:
-        print("\nduality verification (shipped, from the build run)")
+        print("\nduality record (from the original build run, NOT recomputed here)")
         print("-" * 60)
         print("  V1 measured shape ratio vs theoretical 4.2266 : 4.19-4.22 "
               "(max deviation 0.83 %)")
@@ -145,7 +150,7 @@ def cmd_rebuild(seg, setname):
         import cv2
     except ImportError:
         print("rebuild needs opencv (INTER_AREA); "
-              "pip install opencv-python-headless", file=sys.stderr)
+              "pip install -r requirements-rebuild.txt", file=sys.stderr)
         return 2
     import tifffile
     from audit.provenance import load_catalogue
@@ -162,7 +167,8 @@ def cmd_rebuild(seg, setname):
 
     ink_path = coarse = None
     for e in entry["data"]:
-        if e.get("type") == "ink-detection":
+        if (e.get("type") == "ink-detection" and (e.get("parameters") or {})
+                .get("model_id") == SOURCE_MODEL.get(seg, GEN1)):
             ink_path = e["origins"][0]["path"]
         if e.get("type") == "layers-zarr":
             p = e["origins"][0]["path"]

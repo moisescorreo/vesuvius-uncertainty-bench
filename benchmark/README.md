@@ -5,7 +5,7 @@
 ```bash
 python scripts/ceiling_table.py                  # the measured ceiling, instant
 python scripts/ceiling_table.py --per-segment    # every reader x segment
-python scripts/build_labels.py --verify          # re-derive and check the labels
+python scripts/build_labels.py --verify          # check shapes and checksums
 ```
 
 The labels themselves are **in this repository** (`labels/`, 42 MB), so the
@@ -32,8 +32,7 @@ The Challenge publishes ink predictions computed on the **fine** scan
 where the prize scrolls live.
 
 > **Which generator wrote them.** `gold116` is homogeneous: all 8 labels come
-> from `20260417190342`. **`gold113` is a mixture — 36 from `20260417190342`
-> and 2 from `20260709123958`** (`20250628074500`, `20250919184428`, the two
+> from `20260417190342`. **`gold113` is a mixture — of the 38 in our working corpus, 36 from `20260417190342` and 2 from `20260709123958`; of the 10 shipped, 9 and 1** (`20250628074500`, `20250919184428`, the two
 > segments the catalogue covers with both). An earlier version of this
 > repository declared a single generator for all 38; that was wrong and is
 > corrected here, in `labels/README.md` and in the shipped transfer record.
@@ -160,7 +159,15 @@ are irregular, i.e. real mesh gaps.
 
 ## The ceiling
 
-Eleven public readers plus three substrate baselines, evaluated at cell
+> August 2026 snapshot. Newer published models score 0.76–0.77 on
+> the two segments they did not train on: `python scripts/evaluate_published_readers.py`.
+>
+> **Training overlap.** Reader V2/V3 training labels include six gold116 segments
+> (all but `20250904233748` and `20250905172054`) and seven gold113 segments (all
+> but `20250716055229`, `20250716055231` and `20250716055232`). Argus V3 and
+> Reader V4 descend from that corpus. `20250511003658` is **not a holdout** for them.
+
+Eight public checkpoints, one 54 keV reference and three substrate baselines, evaluated at cell
 resolution (16 px cells) on all eight gold116 segments, geometry chosen by a
 sweep on a **non-holdout** segment (`xyz`, dz = −2):
 

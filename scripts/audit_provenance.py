@@ -5,12 +5,11 @@
     python scripts/audit_provenance.py --fetch      # fetch the live catalogue
     python scripts/audit_provenance.py --fetch --out audit/data/provenance.json
 
-Claims checked (see audit/REPORT.md):
+Claims checked (see audit/README.md):
 
-  C-A1  a single model generated the published ink labels for the >100 keV
-        evaluation corpus;
-  C-A2  those labels were computed on fine-resolution volumes, never on the
-        113/116 keV volumes they are evaluated against;
+  C-A1  one model generated every label shipped in gold116;
+  C-A2  that model ran on the fine volume, never on the 113/116 keV volumes
+        the labels are evaluated against;
   C-A3  the 116 keV "holdout" sample is listed in the generator's own
         compatible_samples.
 """
@@ -24,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from audit.provenance import audit, load_catalogue  # noqa: E402
+from audit.provenance import audit, collect_ink_artifacts, load_catalogue  # noqa: E402
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SNAPSHOT = os.path.join(HERE, "audit", "data", "catalogue_snapshot.json")
@@ -91,36 +90,30 @@ def main():
 
     labelled = [s for s in FOCUS if rep["focus_corpus"][s]["n_ink_artifacts"] > 0]
 
-    # C-A1 is a claim about the 116 keV corpus specifically -- the only sample
-    # with surface volumes at 8.640 um / 116 keV, i.e. the stand-in for the
-    # prize scrolls. That is where "no second opinion exists" bites.
+    # Both checks are about the labels SHIPPED here, which do not change. What
+    # the catalogue holds besides them does change, so that part is a note.
     kev116 = "PHerc0343P"
-    g116 = rep["focus_corpus"][kev116]["generator_model_ids"]
-    c1 = g116 == [EXPECTED_GENERATOR]
+    arts = [x for x in collect_ink_artifacts(cat, samples=[kev116])]
+    segs = {x.segment for x in arts}
+    mine = [x for x in arts if x.model_id == EXPECTED_GENERATOR]
+    c1 = bool(segs) and {x.segment for x in mine} == segs
     ok &= c1
-    print(f"  [{'PASS' if c1 else 'FAIL'}] C-A1  exactly ONE generator for the "
-          f"116 keV corpus ({kev116})  -> {g116}")
-
-    # Not a pass/fail: an observation about the rest of the corpus, which moves.
-    others = sorted({g for s in labelled if s != kev116
-                     for g in rep["focus_corpus"][s]["generator_model_ids"]})
-    extra = [g for g in others if g != EXPECTED_GENERATOR]
-    print(f"  [note] generators elsewhere in the focus corpus: {others}")
-    if extra:
-        print(f"         a SECOND generator exists at 113 keV: {extra}")
-        for s in labelled:
-            c = rep["focus_corpus"][s]
-            if len(c["generator_model_ids"]) > 1:
-                print(f"           {s}: {c['n_distinct_generators']} generators "
-                      f"-> per-segment agreement is now MEASURABLE here, and "
-                      f"nobody has measured it")
-
-    computed = sorted({k for s in labelled
-                       for _, k in rep["focus_corpus"][s]["label_computed_on"]})
-    c2 = all(k < 113.0 for k in computed) if computed else False
+    print(f"  [{'PASS' if c1 else 'FAIL'}] C-A1  the gold116 source generator "
+          f"covers every labelled {kev116} segment ({len(segs)})")
+    c2 = bool(mine) and all(x.energy_kev < 113.0 for x in mine)
     ok &= c2
-    print(f"  [{'PASS' if c2 else 'FAIL'}] C-A2  no label was computed at 113/116 keV"
-          f"      -> computed at {computed} keV")
+    print(f"  [{'PASS' if c2 else 'FAIL'}] C-A2  the gold116 source was not computed "
+          f"at 113/116 keV  -> {sorted({x.energy_kev for x in mine})} keV")
+
+    for s in labelled:
+        c = rep["focus_corpus"][s]
+        extra = [g for g in c["generator_model_ids"] if g != EXPECTED_GENERATOR]
+        if extra:
+            print(f"  [note] {s} also has ink from {extra}")
+    native = sorted({x.model_id for x in arts if (x.energy_kev or 0) >= 113.0})
+    if native:
+        print(f"  [note] {len(native)} generators now run natively at 116 keV on "
+              f"{kev116}; score them with scripts/evaluate_published_readers.py")
 
     holdout = "PHerc0343P"
     c3 = EXPECTED_GENERATOR in rep["focus_corpus"][holdout]["in_compatible_samples_of"]

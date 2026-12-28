@@ -152,6 +152,10 @@ def cmd_render(a):
         "name": name, "mesh": rec["mesh_prefix"], "volume": rec["volume_prefix"],
         "shape": [nz, H, W], "num_slices": nz,
         "slice_step": rec.get("slice_step", 1.0), "flip_normals": True,
+        # Same order as the Challenge surface volumes (checked by `validate`).
+        # vc_render_tifxyz output is reported to be the reverse; readers are
+        # direction-sensitive, so run both.
+        "layer_order": "official-surface-volume",
         "render_scale": rec.get("render_scale", 1.0),
         "frac_valid": round(float((mask > 0).mean()), 4),
         "chunks_fetched": vol.n_fetched, "chunks_cached": vol.n_cached,
@@ -215,9 +219,9 @@ def cmd_validate(a):
     import zarr
     seg_base = a.segment.split("-")[0]
     mesh = (f"{a.sample}/segments/{a.segment}/mesh/"
-            f"{seg_base}-on-{a.vol_id}-{a.um}.tifxyz")
+            f"{seg_base}-on-{a.vol_id}-{a.um}um.tifxyz")
     official = (f"{a.sample}/segments/{a.segment}/surface-volumes/"
-                f"{a.um}-{a.suffix}-volume-{a.vol_id}.zarr")
+                f"{a.um}um-{a.suffix}-volume-{a.vol_id}.zarr")
     vol_pref = a.volume or f"{a.sample}/volumes/{a.vol_id}-{a.um:.3f}um-{a.suffix}-masked.zarr"
     work = a.work or os.path.join("work", "validate", a.segment)
     os.makedirs(work, exist_ok=True)

@@ -7,10 +7,10 @@ over 180 degrees of rotation, and standardised against two independent nulls.
 
 Why two nulls, and why the second one decides
 ---------------------------------------------
-The obvious null for a surface volume is to permute the z-order before
-projecting. It is not safe: permuting z leaves the *xy* structure of the
-papyrus substrate completely intact, so a periodicity statistic computed
-against it treats substrate texture as signal. Measured on bare, text-free
+The obvious null is to permute the rows of the map within each column. It is
+not safe: that destroys all short-range correlation, so any smooth field looks
+structured against it. Aperiodic Gaussian-smoothed noise, with no papyrus at
+all, reaches z = 13 (`null_comparison.py --noise-control`). Measured on bare, text-free
 substrate this null reaches z = 12.24 (PHerc1203, 113 keV) and z = 16.84
 (PHerc0009B, 116 keV) -- far above any sane claim threshold.
 
@@ -21,7 +21,7 @@ substrates (max 2.50 and 3.52).
 
 ``evaluate`` reports both and takes the conservative merge
 ``z = min(z_perm, z_mos)``. Any *claim* must be decided on ``z_mos`` alone --
-see ``validation/REPORT.md``.
+see ``validation/README.md``.
 
 Thresholds
 ----------
@@ -206,8 +206,7 @@ def _perm_matrix(cache, lag_lo, lag_hi, min_periods, n, seed):
     """Null 1: permute rows within each column, IN THE ROTATED FRAME.
 
     Preserves every column's marginal and the mask exactly; destroys vertical
-    ordering. This is the z-permutation analogue in projection space -- and the
-    one that is NOT safe on real substrate (see module docstring).
+    ordering. It also destroys short-range correlation, so it is NOT safe on any smooth field (see module docstring).
     """
     rng = np.random.default_rng(seed)
     prep = []

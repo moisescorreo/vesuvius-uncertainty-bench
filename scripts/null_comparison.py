@@ -3,8 +3,8 @@
 
 On text-free substrate the two judges are run against both nulls. The
 permutation null routinely clears any sane claim threshold; the block-mosaic
-null does not. Every "positive" a line judge reports against a permutation null
-above 100 keV should be assumed to be substrate until proven otherwise.
+null does not. The cause is generic: shuffling rows destroys short-range
+correlation, so any smooth field beats that null (`--noise-control`).
 
     python scripts/null_comparison.py                       # both substrates
     python scripts/null_comparison.py --substrate PHerc1203_113keV
@@ -135,6 +135,21 @@ def summarise(rows, z_claim=4.0):
           "diagnostic: it tells you how much substrate structure is present.")
 
 
+def noise_control():
+    """The permutation null against fields that contain no papyrus at all."""
+    from scipy import ndimage
+    print("NOISE CONTROL -- aperiodic random fields, no papyrus, no text")
+    for label, seeds, sigma in (("smoothed (sigma 4 cells)", range(6), 4),
+                                ("white", range(100, 103), 0)):
+        z = []
+        for s in seeds:
+            f = np.random.default_rng(s).normal(size=(194, 194))
+            f = ndimage.gaussian_filter(f, sigma) if sigma else f
+            z.append(ruler.evaluate(f, mm_per_cell=0.149792, n_perm=49, n_mos=4,
+                                    seed=s)["z_perm"])
+        print(f"  {label:<26} z_perm: " + "  ".join(f"{v:.2f}" for v in z))
+
+
 def print_report():
     """Print the published campaign numbers (larger n than the live demo)."""
     print("\nPUBLISHED CAMPAIGN (validation/data/*.json)")
@@ -170,8 +185,13 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--report", action="store_true",
                     help="only print the published campaign numbers")
+    ap.add_argument("--noise-control", action="store_true",
+                    help="run the permutation null on synthetic noise (~1 min)")
     a = ap.parse_args()
 
+    if a.noise_control:
+        noise_control()
+        return 0
     if a.report:
         print_report()
         return 0

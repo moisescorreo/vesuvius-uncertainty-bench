@@ -39,12 +39,12 @@ fine-tuning against them collapses 54 keV performance against *human* labels to
 chance.
 
 **`gold113` is a MIXTURE of two generators — corrected.** An earlier version of
-this repository declared a single generator for all 38 labels. That was wrong:
+this repository declared a single generator for all 38 labels of the working corpus, 10 of which ship here. That was wrong:
 
 | generator | segments |
 |---|---|
 | `20260417190342` (`new_canon_autoresearch_recipe`, 2.0–3.0 µm) | **36** |
-| `20260709123958` (`mrg20736_1um_s1z2`, 1.0–1.5 µm) | **2** — `20250628074500`, `20250919184428` |
+| `20260709123958` (`mrg20736_1um_s1z2`, 1.0–1.5 µm) | **2** — `20250628074500` (shipped), `20250919184428` (not shipped) |
 
 The two exceptions are precisely the segments the catalogue covers with *both*
 generators; the survey that produced the download paths took the **first**
@@ -79,15 +79,17 @@ EduceLab-Scrolls CT (arXiv:2304.02084)
   -> mesh transformed onto BOTH volumes            -> shared (u,v)
   -> Challenge ink model on the fine scan (2.215 um / 111 keV)
        gold116: 20260417190342 on all 8
-       gold113: 20260417190342 on 36, 20260709123958 on 2 (the dual segments)
+       gold113: 20260417190342 on 9, 20260709123958 on 1 (20250628074500)
   -> published ink-detection TIF on the fine grid
   -> [this repo] INTER_AREA resize onto the exact coarse grid shape
   -> labels/gold*/<segment>.npz
 ```
 
-Only the last step is ours. It is reproducible with
-`python scripts/build_labels.py --verify`, which re-derives the arrays from the
-public bucket and checks them against `manifest.sha256`.
+Only the last step is ours. `python scripts/build_labels.py --verify`
+checks shapes and checksums only. To re-derive one label from the public bucket:
+`python scripts/build_labels.py --rebuild <segment> --set gold116`. Checked on
+2026-12-28: `20250628074500` matches to 1 grey level; `20250511003658` differs by
+0.2 levels on average (max 10), cause not established.
 
 ## Checksums
 

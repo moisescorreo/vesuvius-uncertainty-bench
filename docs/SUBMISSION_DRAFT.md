@@ -1,4 +1,16 @@
-# Submission draft — copy/paste into the form
+# Submission draft — OUTDATED, do not submit
+
+> **2026-12-28.** Written in August 2026 and kept as a record. Known problems:
+> - The 0.57 "ceiling" no longer describes the public models (C-B5 in `CLAIMS.md`) and "eleven checkpoints" was a
+>   miscount: eight, plus a 54 keV reference.
+> - "One generator" no longer describes the catalogue.
+> - The label experiment is not causal: energy and scroll change with the label.
+> - The explanation of the permutation null was wrong (`validation/README.md` §1).
+> - 18 labels ship, not 38.
+> - The "better diagnostics matter just as much" quotation is not on the current
+>   open-problems page.
+> - The Progress Prize rules now discourage standalone auditing and evaluation
+>   tools (https://scrollprize.org/prizes).
 
 
 ---

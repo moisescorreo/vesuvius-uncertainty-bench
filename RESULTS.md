@@ -8,9 +8,9 @@ public bucket. The claim → script → artifact map is
 All sections are closed; follow-ups the results name but do not claim are marked
 **not run**. For the failures caught *before* any of these numbers were emitted —
 four instrument defects, each with the false positive it would have produced —
-see [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md). **R9 is the controlled experiment** that explains the rest — with
-everything but the label held fixed, letter form is learnable from human labels
-and not from model-generated ones — and **R11 is the error bar** that every
+see [`docs/CASE_STUDY.md`](docs/CASE_STUDY.md). **R9 is the label experiment**, suggestive about the rest — the same recipe learns
+letter form from human 54 keV labels and not from model-generated 113/116 keV
+ones — and **R11 is the error bar** that every
 number measured against a single generator's label, including R4's and R7's,
 turns out to carry.
 
@@ -58,7 +58,15 @@ restriction → **0 differing pixels**, 9 chunks blocked.
 PHerc0009B, effective mask: 22.75 cm², largest rectangle 44.41 × 30.84 mm
 (mesh-only mask would inflate this to 24.47 cm² / 38.53 × 42.68 mm).
 
-## R4 — Ceiling of public checkpoints at 116 keV
+## R4 — Public checkpoints at 116 keV (August 2026 snapshot)
+
+> **Update (2026-12-28).** Newer published models score 0.76–0.77 on the two
+> segments outside their known training labels, against 0.63 for the best
+> checkpoint below and 0.58 for `mean_z`. Their higher figures on all seven
+> (0.76–0.80) and on the holdout (up to 0.95) are inflated: six of the eight
+> segments are in the Reader V2/V3 training labels.
+> `python scripts/evaluate_published_readers.py`, stored in
+> `benchmark/data/published_readers_gold116.json`.
 
 `python scripts/ceiling_table.py`
 
@@ -152,7 +160,7 @@ Realised contrast tracks nominal: 1.52 / 2.00 / 2.61 / 3.03 / 3.97.
 
 ---
 
-# The controlled experiment
+# The label experiment
 
 <!-- R21 --> <!-- CLOSED -->
 ## R9 — Is letter form learnable from these labels? A controlled negative
@@ -165,7 +173,12 @@ same training reached it at 54 keV. That contrast is the result.
 
 The design is a controlled experiment, not a leaderboard entry. **Architecture,
 loss, schedule, augmentation, replay and evaluation harness are held fixed.
-The only variable is the label.**
+The label source changes, and with it the scan energy, resolution and scroll.**
+
+> **Correction (2026-12-28).** This section used to call the label "the only
+> variable" and the result "direct causal evidence". It is neither: the human
+> labels are Scroll 1 at 54 keV, the model labels are other samples at
+> 113/116 keV.
 
 ### Instrument validated first
 
@@ -250,16 +263,17 @@ pessimistic hypothesis.
 
 > With architecture, loss and schedule held fixed, **letter form is learnable
 > from human labels (54 keV) and not from model-generated labels
-> (113/116 keV)** — direct causal evidence that the supervision bottleneck
-> above 100 keV is the *labels*, not the architecture, the optimiser or the
-> corpus size. This strengthens the case for an independent benchmark rather
+> (113/116 keV)** — consistent with the labels being the
+> supervision bottleneck above 100 keV, but not proof, because energy and
+> material change with the label. This strengthens the case for an independent benchmark rather
 > than more training against the existing corpus.
 
 This is the result that ties the package together: the audit (R-A) shows the
 >100 keV labels descend from one out-of-regime generator; the ceiling (R4)
 shows no public reader separates from a substrate baseline against them; and
-R9 now shows *why* — training against them cannot install letter form, while
-the identical recipe on human labels can.
+R9 offers a possible reason: training
+against them did not install letter form, while the same recipe did on human
+labels at a different energy.
 
 ### Caveats
 
@@ -325,8 +339,7 @@ other at **AUC 0.860 ± 0.047** and **Dice 0.547 ± 0.093**. Swapping which of t
 two supplies the label moves a published AUC by **0.036** and the reader
 contrast `c` by **0.40** — with the reader, the map, the masks and the metric
 held fixed. That is the error bar every 113/116 keV number in this repository,
-including R4's and R7's, has been carrying without stating it. And two of the 38
-`gold113` labels shipped here turn out to come from the second generator, not
+including R4's and R7's, has been carrying without stating it. And two of the 38 `gold113` labels in our working corpus (one of the 10 shipped here) turn out to come from the second generator, not
 the first as the transfer record declared — corrected below and in
 `labels/README.md`.
 
