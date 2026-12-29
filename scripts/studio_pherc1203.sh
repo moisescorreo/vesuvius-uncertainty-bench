@@ -59,9 +59,26 @@ PYEOF
     "$PY" scripts/render_surface.py export --npy "$d/sv_$n.npy" --out "$d/sv.zarr"
     touch "$d/sv.zarr/ready"
   fi
-  "$WORK/env/bin/ink-sdk" infer -p "$PROFILE" --surface-volume "$d/sv.zarr" --voxel-um 9.362 \
-    --models-dir "$WORK/models" --out "$d/studio" --overwrite --device "$DEVICE" --batch "$BATCH" \
-    --scroll PHerc1203 --segment "$n" --on-degenerate warn ${ROI:+--roi "$ROI"}
+  read_with_studio() {
+    "$WORK/env/bin/ink-sdk" infer -p "$PROFILE" --surface-volume "$1" --voxel-um 9.362 \
+      --models-dir "$WORK/models" --out "$2" --overwrite --device "$DEVICE" --batch "$BATCH" \
+      --scroll PHerc1203 --segment "$n" --on-degenerate warn ${ROI:+--roi "$ROI"}
+  }
+  read_with_studio "$d/sv.zarr" "$d/studio"
+  # control: the 16 layers Studio reads, in a fixed random order. Signal that survives
+  # this does not depend on the depth structure of the sheet.
+  "$PY" - "$d/sv_$n.npy" "$d/sv_permuted.npy" <<'PYEOF'
+import sys
+import numpy as np
+v = np.load(sys.argv[1])
+order = np.arange(len(v))
+order[8:24] = np.random.default_rng(1203).permutation(order[8:24])
+np.save(sys.argv[2], v[order])
+PYEOF
+  rm -rf "$d/sv_permuted.zarr"
+  "$PY" scripts/render_surface.py export --npy "$d/sv_permuted.npy" --out "$d/sv_permuted.zarr"
+  read_with_studio "$d/sv_permuted.zarr" "$d/studio_permuted"
+  rm -rf "$d/sv_permuted.npy" "$d/sv_permuted.zarr"
   # full maps stay in work_dir; results get 4x smaller uint8 copies (37 um per pixel)
   "$PY" - "$n" "$d" "$WORK/results/$n.npz" <<'PYEOF'
 import os, sys
@@ -69,8 +86,8 @@ import cv2, numpy as np
 n, d, out = sys.argv[1:]
 small = lambda a: cv2.resize(a.astype("f4"), None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)
 q = lambda a: (np.clip(small(a), 0, 1) * 255).round().astype("u1")
-maps = {k: q(np.load(f"{d}/studio/{f}.npy")) for k, f in
-        (("forward", "probability"), ("reverse", "probability_reverse"))}
+maps = {k + s: q(np.load(f"{d}/studio{s}/{f}.npy")) for s in ("", "_permuted")
+        for k, f in (("forward", "probability"), ("reverse", "probability_reverse"))}
 maps["mask"] = q(np.load(f"{d}/mask_{n}.npy") > 0)
 np.savez_compressed(out + ".tmp.npz", **maps)
 os.replace(out + ".tmp.npz", out)
