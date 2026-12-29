@@ -58,6 +58,10 @@ r44 has no paired comparison with them on PHerc0841.
 - **It fails the full exam set in November 2026**, before training: blank papyrus on one PHerc0139 sheet, two
   PHerc1203 wraps (15 to 16 % marked, limit 8 %), and the inverted-CT and transplant controls. One seed also misses
   the void limit (0.053, limit 0.05).
+- **Shared void source.** Half of the ink-free void cells in training used voids cut from PHerc1203. On PHerc0841 about
+  half of the tests drew voids from the same region of that scroll. With voids from its other two regions only, all
+  eight differences still exclude zero (−0.23 to −0.45); this check was added after seeing the results. The PHerc0009B
+  tests never shared a region.
 - PHerc0841 had been reserved for candidates that passed that exam. r44 did not pass and was read there anyway.
 - The 38 and 47 sites were looked at during development. No r44 or r45 model had been tested with voids on the 92;
   other readers had, and r44 maps of overlapping OneSheet windows had already been scored for blank and AP.
@@ -89,7 +93,7 @@ trainer (`vesuvius.ink_detection.training.train`) runs the configs in `configs/`
 and under 5 GB on an RTX 5090. The evaluation scripts are the ones used, with paths cleaned; they need the data
 tree and have not been rerun from this folder.
 
-Our training labels were shifted by about 8 pixels, so runs use the corrected ones by evilaliv3. For 9 of the 66
+Our training labels were shifted by about 8 pixels in each direction (about 10 in all), so runs use the corrected ones by evilaliv3. For 9 of the 66
 segments no corrected version exists, and the mean shift of their scroll was applied.
 
 ## Prior work
@@ -102,4 +106,4 @@ New here: training on pasted voids, against an identical control without them.
 
 ## Licence
 
-Code MIT. Weights, results and figures CC BY-NC 4.0, because the corrected labels and the scans are. See `NOTICE`.
+Code MIT. Weights, results and figures CC BY-NC 4.0, because the corrected labels and the scans are. See [`NOTICE.md`](NOTICE.md).
