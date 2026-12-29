@@ -29,7 +29,14 @@ On two more scrolls, recto only and secondary: r44 minus control is −0.18 and 
 and −0.40 and −0.37 on PHerc0846B (18 sites).
 
 Every one of these differences has a 95 % interval that excludes zero (paired bootstrap over sites).
-PHerc0841 is in neither r44's training data nor Argus V3's; PHerc0009B is a training scroll, but its test segment was held out. The criteria for the second seed and for the
+PHerc0841 is in neither r44's training data nor Argus V3's.
+
+PHerc0009B is a training scroll. Its test segment is in no training set, but other training segments follow the same
+papyrus or its neighbours: 27 of the 38 sites lie within 21 voxels of supervised training papyrus. The control shares
+that exposure. On the 11 sites farther away the four differences still exclude zero (−0.28 to −0.51; checked after
+seeing the results).
+
+ The criteria for the second seed and for the
 92 sites were written and dated before those runs ([protocol](protocol/)).
 
 Against other readers, on the 38 PHerc0009B sites at 80 % of ink found:
@@ -43,7 +50,8 @@ Against other readers, on the 38 PHerc0009B sites at 80 % of ink found:
 | Reader V3 | +0.17 / +0.38 | 0.68 | 6.7 % | 0.948 |
 | Argus V3 (starting point) | +0.38 / +0.51 | 0.69 | 5.5 % | 0.954 |
 
-r44, Studio and Reader V5 were trained with labels of this scroll; r44 never saw the test segment. Here r44
+r44, Studio and Reader V5 were trained with labels of this scroll; all of them
+may have seen nearby papyrus, so read this table as a comparison, not as performance on unseen papyrus. Here r44
 answers to voids less than Reader V5, on both sides and with both seeds (intervals exclude zero). Against Studio the
 recto is borderline with one seed and the verso cannot be told apart. Transplanted ink cannot be told apart from either.
 r44 has no paired comparison with them on PHerc0841.
@@ -52,7 +60,7 @@ r44 has no paired comparison with them on PHerc0841.
 
 - **Transplanted ink.** r44 marks 41 to 54 % as much of it as the control on the first 85 sites, and 54 % and
   66 % on the 92. Everything pasted onto blank papyrus was labelled "no ink" in training, which may be
-  why. Naturally occurring labelled ink is read as well as before (AUC within 0.002 of the control).
+  why. Labelled ink is read as well as before (AUC within 0.002 of the control).
 - **OneSheet Bench: no gain.** Blank papyrus marked at 80 % of ink, measured here, one seed: r44 17.8 %,
   control 17.8 %, Argus V3 16.8 %, Reader V3 19.4 %. Better figures are published for other readers.
 - **It fails the full exam set in November 2026**, before training: blank papyrus on one PHerc0139 sheet, two
