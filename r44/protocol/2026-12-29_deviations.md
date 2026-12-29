@@ -44,3 +44,8 @@ Pasos, semillas (42), umbrales, sitios y criterios E1–E6: sin cambios.
 
 r45 fails its frozen criterion 1 (void response below the control on both sides in both seeds: only recto of seed 42 has an interval excluding zero) and passes criteria 2, 3 and 4. It is reported as not confirmed. A1 against A0 holds on the same 92 sites in both seeds and on both sides.
 The 92 sites had not been read with voids by any r44 or r45 model, but they were not unseen: in November Argus V3, Reader V3, Hecate, TRACE v3B, an ink_9um checkpoint (seed 43, step 20,000) and one more reader (v8in) were tested on them, and Studio on 2026-12-29. No r44 or r45 design choice was made from those readings of the 92 sites.
+
+## Shared void templates, found while checking the README, 2026-12-29 08:10 UTC, after the results
+
+On PHerc0841 (47 and 92 sites) the void templates were drawn from PHerc1203 bands A, B and C, but band A is the band used in training, so about half of those tests used templates from the training band. The PHerc0009B tests used band C only and are not affected; neither is the comparison with the scroll's own voids.
+Check (`evaluation/check_donor_bands.py`, `results/check_donor_bands.txt`), not planned beforehand: with templates from bands B and C only, A1 minus A0 at 80 % of ink stays between -0.23 and -0.45, and all 8 intervals exclude zero (both seeds, both sides, 47 and 92 sites).
