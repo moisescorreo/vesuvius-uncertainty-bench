@@ -10,6 +10,8 @@ Design
   * Four kinds of paste share the same masks, borders and depths, so that "something was pasted" says
     nothing about ink: void on blank -> blank; papyrus on blank -> blank; real ink on blank -> ink;
     void on ink -> unchanged reading.
+  * With --second the frozen reading is the joint logit of two readers of different build, and the student,
+    still a plain Reader V5 network, learns to give it alone (distillation of an ensemble).
   * The control arm is identical except that every void is filled with papyrus instead of air.
   * Reader V5 was trained with soft targets: blank papyrus sits near p = 0.25, not 0. Targets here are
     0.75 / 0.25. Pushing voids to 0 would move the whole scale and cost ink.
@@ -34,9 +36,10 @@ import zarr
 from scipy import ndimage as ndi
 
 from reader_v5.infer import _amp, normalise
-from reader_v5.network import LAYERS, load_reader
+from reader_v5.network import LAYERS, PlanarReader, load_reader
 
 S = 96                       # paste window, px
+WIN = 1536                   # largest piece kept in memory, px
 MID = LAYERS // 2
 INK, BLANK = 0.75, 0.25      # soft targets, the scale Reader V5 already uses
 HELD_OUT = ("PHerc0841", "PHerc1447", "PHerc0306B", "PHerc0846B", "PHerc0211", "PHerc1203")
@@ -58,7 +61,19 @@ class Piece:
         self.q_pap = np.percentile(v[v >= self.t_air], np.linspace(0, 100, 33))
 
 
-def load_pieces(root: Path | None, r44: Path | None, keep=None, exclude=(), allow_held_out=False) -> list[Piece]:
+def best_windows(lab, n):
+    """Up to n disjoint windows with the most labelled ink, then the most labelled blank."""
+    h, w = lab.shape
+    c = []
+    for y in range(0, max(1, h - 256), WIN):
+        for x in range(0, max(1, w - 256), WIN):
+            l = lab[y : y + WIN : 4, x : x + WIN : 4]
+            if (l <= 1).any():
+                c.append((int((l == 1).sum()) * 5 + int((l == 0).sum()), y, x))
+    return [(y, x) for _, y, x in sorted(c, reverse=True)[:n]]
+
+
+def load_pieces(root: Path | None, r44: Path | None, keep=None, exclude=(), allow_held_out=False, windows=2) -> list[Piece]:
     out = []
     if root:
         for z in sorted(root.glob("**/layers.zarr")):
@@ -73,7 +88,11 @@ def load_pieces(root: Path | None, r44: Path | None, keep=None, exclude=(), allo
             ink = zarr.open(str(lr / f"{seg}_inklabels.zarr"), mode="r")
             sup = zarr.open(str(lr / f"{seg}_supervision_mask.zarr"), mode="r")
             ink, sup = (a["0"] if hasattr(a, "keys") else a for a in (ink, sup))
-            ink, sup = ink[MID] > 0, sup[MID] > 0
+            j = next((j for j in sorted(range(sup.shape[0]), key=lambda j: abs(j - sup.shape[0] // 2)) if np.any(sup[j])), None)
+            if j is None:
+                print(f"{seg}: no labelled plane, skipped", flush=True)
+                continue
+            ink, sup = ink[j] > 0, sup[j] > 0
             lab = np.full(ink.shape, 2, np.uint8)
             lab[sup] = 0
             lab[sup & ink] = 1
@@ -86,17 +105,17 @@ def load_pieces(root: Path | None, r44: Path | None, keep=None, exclude=(), allo
             raise SystemExit(f"{scroll} is a held-out scroll and must not be used for training: {name}")
         if keep and not any(scroll.startswith(k) for k in keep):
             continue
-        a = zarr.open(str(z), mode="r")
-        s = np.asarray((a["0"] if hasattr(a, "keys") else a)[:])
-        if s.shape[0] < LAYERS:
-            raise SystemExit(f"{name}: {s.shape[0]} layers, Reader V5 needs {LAYERS}")
-        ys, xs = np.where(lab[::8, ::8] <= 1)                    # only the labelled part stays in memory
-        if not len(ys):
-            continue
-        box = np.s_[max(0, ys.min() * 8 - 192) : ys.max() * 8 + 192, max(0, xs.min() * 8 - 192) : xs.max() * 8 + 192]
-        s, lab = s[(slice(None), *box)].copy(), lab[box].copy()
-        k = (s.shape[0] - LAYERS) // 2
-        pieces.append(Piece(name, scroll, s[k : k + LAYERS], lab))
+        v = zarr.open(str(z), mode="r")
+        v = v["0"] if hasattr(v, "keys") else v
+        if v.shape[0] < LAYERS or v.shape[1:] != lab.shape:
+            raise SystemExit(f"{name}: volume {v.shape}, labels {lab.shape}; at least {LAYERS} layers and equal H, W are needed")
+        k = (v.shape[0] - LAYERS) // 2
+        for y, x in best_windows(lab, windows):                  # only these windows are read from disk
+            box = np.s_[y : y + WIN, x : x + WIN]
+            s = np.asarray(v[(slice(k, k + LAYERS), *box)])
+            if (s > 0).mean() > 0.05:
+                pieces.append(Piece(f"{name}@{y},{x}", scroll, s, lab[box].copy()))
+    print(f"{len(pieces)} windows, {sum(p.stack.nbytes for p in pieces) / 2**30:.1f} GiB", flush=True)
     return pieces
 
 
@@ -282,11 +301,38 @@ def flat_face(size):
     return np.full((size, size), MID, np.float32)
 
 
+def load_planar(path, device):
+    """Argus V3, Reader V3 or a fine-tune of them. An EMA copy is preferred if the file holds one."""
+    ck = torch.load(str(path), map_location="cpu", weights_only=True)
+    probe = "depth_fusion.features.0.weight"
+
+    def states(o, name=""):
+        if isinstance(o, dict):
+            o = {str(k).replace("module.", "").replace("_orig_mod.", ""): v for k, v in o.items()}
+            if probe in o:
+                yield name, o
+            else:
+                for k, v in o.items():
+                    yield from states(v, f"{name}/{k}")
+
+    found = sorted(states(ck), key=lambda s: "ema" not in s[0].lower())
+    if not found:
+        raise SystemExit(f"{path}: no Reader V3 network inside")
+    print("second teacher:", path, found[0][0], flush=True)
+    m = PlanarReader()
+    m.load_state_dict({k: found[0][1][k] for k in m.state_dict()}, strict=True)
+    return m.float().eval().to(device).requires_grad_(False)
+
+
 @torch.no_grad()
-def teacher_read(teacher, x, device):
+def teacher_read(teacher, x, device, second=None, w=0.0):
     with _amp(device):
         z, dz = teacher(x)
-    return z.float()[:, 0], dz.float()[:, 0]
+        z2 = second(x[:, :, 2:19]) if second is not None else None
+    z = z.float()
+    if z2 is not None:
+        z = (1 - w) * z + w * z2.float()
+    return z[:, 0], dz.float()[:, 0]
 
 
 def by_scroll(pieces):
@@ -296,7 +342,7 @@ def by_scroll(pieces):
     return g
 
 
-def make_batch(rng, groups, pieces, teacher, a, device):
+def make_batch(rng, groups, pieces, teacher, a, device, second=None):
     clean, labels, recv = [], [], []
     names = list(groups)
     for _ in range(a.batch):
@@ -307,7 +353,7 @@ def make_batch(rng, groups, pieces, teacher, a, device):
         labels.append(l)
         recv.append(p)
     x0 = torch.from_numpy(np.stack([normalise(s) for s in clean])[:, None]).to(device)
-    z0, dz = teacher_read(teacher, x0, device)
+    z0, dz = teacher_read(teacher, x0, device, second, a.w_second)
     # the auto-focus of the frozen reader says where the face is, so the pastes follow the sheet
     face = (MID + dz).cpu().numpy()
     edited, foot, target = [], [], []
@@ -370,10 +416,11 @@ def train(a):
     torch.manual_seed(a.seed)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    pieces = load_pieces(a.data, a.r44, a.scrolls, a.exclude)
+    pieces = load_pieces(a.data, a.r44, a.scrolls, a.exclude, windows=a.windows)
     groups = by_scroll(pieces)
     print({k: len(v) for k, v in groups.items()}, flush=True)
     teacher = load_reader(a.ckpt, a.device).requires_grad_(False)
+    second = load_planar(a.second, a.device) if a.second else None
     student = load_reader(a.ckpt, a.device).train()
     for p in student.parameters():
         p.requires_grad_(True)
@@ -387,7 +434,7 @@ def train(a):
     (out / "config.json").write_text(json.dumps({k: str(v) for k, v in vars(a).items()}, indent=1))
     log, t0 = open(out / "log.jsonl", "w"), time.time()
     for step in range(1, a.steps + 1):
-        x, z0, lab, foot, tgt = make_batch(rng, groups, pieces, teacher, a, a.device)
+        x, z0, lab, foot, tgt = make_batch(rng, groups, pieces, teacher, a, a.device, second)
         with _amp(a.device):
             z = student(x)[0]
         loss, parts = losses(z.float()[:, 0], z0, lab, foot, tgt, a)
@@ -425,7 +472,7 @@ def read(model, s, device):
 
 def evaluate(a):
     """Same sites for every model. Threshold per model: finds --recall of the labelled ink on the untouched crops."""
-    pieces = load_pieces(a.data, a.r44, a.scrolls, a.exclude, allow_held_out=True)
+    pieces = load_pieces(a.data, a.r44, a.scrolls, a.exclude, allow_held_out=True, windows=a.windows)
     base = load_reader(a.ckpt, a.device)
     rng = np.random.default_rng(a.seed)
     cases = []
@@ -493,6 +540,9 @@ if __name__ == "__main__":
     P.add_argument("--r44", type=Path)
     P.add_argument("--scrolls", nargs="*")
     P.add_argument("--exclude", nargs="*", default=["125754"], help="skip segments whose name contains this (r44 test sites)")
+    P.add_argument("--windows", type=int, default=2, help="windows per segment, about 50 MB each")
+    P.add_argument("--second", type=Path, help="second teacher with the Reader V3 / Argus V3 network, 17 layers")
+    P.add_argument("--w-second", type=float, default=0.5, help="its share in the joint reading the student learns")
     P.add_argument("--ckpt", required=True)
     P.add_argument("--models", nargs="*", default=[])
     P.add_argument("--alpha", nargs="*", type=float, default=[0.25, 0.5, 0.75])
