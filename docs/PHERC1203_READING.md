@@ -1,4 +1,4 @@
-# PHerc1203 with Reader V3 and V4
+# PHerc1203 with Reader V3, V4, V5 and Studio
 
 **Result: no legible text** on seven surfaces, about 64 cm², in either layer direction.
 This is inconclusive, not evidence that they are blank: see Limits.
@@ -34,6 +34,13 @@ levelling; they were not read unlevelled, so its effect on them is unknown.
 
 Reader V4 on `…30104534929`: no legible
 text, bright streaks along the fibres and folds, z_mos 1.50 / −2.06, p 0.075 / 0.985.
+
+## Third reading: Studio and Reader V5 on the same surfaces (2026-12-29)
+
+**Still no legible text.** Studio (`studio@softloss-20261023`) and Reader V5
+(`6b9b3d2`) read the seven levelled surfaces in both directions on a rented
+RTX 5090. The maps show patches, isolated strokes and grid-like shapes, with no
+rows and no letters. This was judged by eye; the line test has not been run on them.
 
 ## First reading: one surface, not levelled (2026-12-28)
 
@@ -85,7 +92,7 @@ with the grid should not be trusted.
 ## Limits
 
 - Everything here was read on the volume of August 2025. A new reconstruction of the
-  same scan was published on 2026-12-23 and has not been read here yet.
+  same scan was published on 2026-12-23; reading it with Reader V5 is the last test planned here.
 - No mesh was checked against the true sheet surface.
 - Reader V4 has read two of the surfaces, not all seven.
 - The line test has little power at this size (R7), so a negative is weak.
