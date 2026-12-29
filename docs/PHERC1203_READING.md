@@ -116,6 +116,12 @@ with the grid should not be trusted.
 
 ## Reproduce
 
+Studio on the seven levelled surfaces, on a machine with an NVIDIA GPU:
+
+```bash
+bash scripts/studio_pherc1203.sh
+```
+
 Levelled surfaces: download the mesh folder, level it, point a copy of the recipe's
 `mesh_prefix` at the result (drop `expected`), then render, export and read as below.
 
