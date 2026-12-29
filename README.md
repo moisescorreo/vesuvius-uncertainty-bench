@@ -62,7 +62,12 @@ Every script writes JSON and prints a table. Seeds are fixed and printed.
 
 ---
 
-## Latest: PHerc1203
+## Latest: r44, a reader trained not to see ink in voids
+
+Argus V3 fine-tuned with pasted voids almost stops marking air gaps as ink, on two scrolls and with two seeds; an
+identical control does not. It is not a better reader overall. Results, limits, code and weights: [`r44/`](r44/README.md).
+
+## PHerc1203
 
 Reader V3, Studio and Reader V5 on seven levelled surfaces (about 64 cm²) show **no
 legible text** in either layer direction. See [`docs/PHERC1203_READING.md`](docs/PHERC1203_READING.md). Community
