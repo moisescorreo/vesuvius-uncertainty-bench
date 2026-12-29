@@ -64,8 +64,8 @@ Every script writes JSON and prints a table. Seeds are fixed and printed.
 
 ## Latest: PHerc1203
 
-Reader V3 on seven levelled surfaces (about 64 cm²) shows **no legible text** in
-either layer direction. See [`docs/PHERC1203_READING.md`](docs/PHERC1203_READING.md). Community
+Reader V3, Studio and Reader V5 on seven levelled surfaces (about 64 cm²) show **no
+legible text** in either layer direction. See [`docs/PHERC1203_READING.md`](docs/PHERC1203_READING.md). Community
 work used here and planned next: [`docs/COMMUNITY.md`](docs/COMMUNITY.md).
 
 ---

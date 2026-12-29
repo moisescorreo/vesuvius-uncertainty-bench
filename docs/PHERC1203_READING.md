@@ -42,6 +42,10 @@ text, bright streaks along the fibres and folds, z_mos 1.50 / −2.06, p 0.075 /
 RTX 5090. The maps show patches, isolated strokes and grid-like shapes, with no
 rows and no letters. This was judged by eye; the line test has not been run on them.
 
+Reader V5 also read the seven surfaces on the reconstruction published on
+2026-12-23, with the meshes carried over by scroll-frame-maps: same outcome, no
+rows and no letters, judged by eye. No further reading of this scroll is planned.
+
 ## First reading: one surface, not levelled (2026-12-28)
 
 ![Reader V3 and V4, both directions](pherc1203-readers.png)
@@ -91,8 +95,7 @@ with the grid should not be trusted.
 
 ## Limits
 
-- Everything here was read on the volume of August 2025. A new reconstruction of the
-  same scan was published on 2026-12-23; reading it with Reader V5 is the last test planned here.
+- Only Reader V5 has read the reconstruction of 2026-12-23; the other models read the August 2025 volume.
 - No mesh was checked against the true sheet surface.
 - Reader V4 has read two of the surfaces, not all seven.
 - The line test has little power at this size (R7), so a negative is weak.
