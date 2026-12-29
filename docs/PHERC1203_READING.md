@@ -107,6 +107,8 @@ with the grid should not be trusted.
 
 ## Limits
 
+- Everything here was read on the volume of August 2025. A new reconstruction of the
+  same scan was published on 2026-12-23 and has not been read here yet.
 - No mesh was checked against the true sheet surface.
 - Reader V4 has read two surfaces and the crop with the two marks, not all seven.
 - The line test has little power at this size (R7), so a negative is weak.
