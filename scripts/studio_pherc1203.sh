@@ -3,7 +3,8 @@
 #
 #   bash scripts/studio_pherc1203.sh [work_dir] [mesh ...]
 #
-# Needs Linux, git, curl, about 40 GB of disk and an NVIDIA driver with CUDA 12.8.
+# Needs Linux, git, curl, about 40 GB of disk and an NVIDIA driver with CUDA 12.8 (24 GB
+# of GPU memory is ample; a 3090 or 4090 will do).
 # Everything goes in work_dir, nothing is installed system-wide. Safe to rerun: finished
 # surfaces are skipped. The small maps to send back are in work_dir/results.tgz.
 # Studio's weights are CC BY-NC 4.0 and are downloaded from its author's release.
@@ -18,7 +19,7 @@ if [ ${#MESHES[@]} -eq 0 ]; then
           auto_grown_20251005230830031 auto_grown_20251005231446965
           auto_grown_20251005221856743)
 fi
-DEVICE=${DEVICE:-cuda} BATCH=${BATCH:-32}
+DEVICE=${DEVICE:-cuda} BATCH=${BATCH:-8}
 PROFILE=studio@softloss-20261023
 INK_SDK=74a821703246a1433b191b881da77c33d8343b38
 BUCKET=https://vesuvius-challenge-open-data.s3.us-east-1.amazonaws.com
