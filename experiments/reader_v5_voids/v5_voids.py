@@ -96,7 +96,7 @@ def load_pieces(root: Path | None, r44: Path | None, keep=None, exclude=(), allo
             lab = np.full(ink.shape, 2, np.uint8)
             lab[sup] = 0
             lab[sup & ink] = 1
-            out.append((seg, scroll, z, lab))
+            out.append((seg, scroll if scroll.startswith("PHerc") else "PHerc" + scroll, z, lab))
     pieces = []
     for name, scroll, z, lab in out:
         if any(e in name for e in exclude):
