@@ -35,29 +35,6 @@ levelling; they were not read unlevelled, so its effect on them is unknown.
 Reader V4 on `…30104534929`: no legible
 text, bright streaks along the fibres and folds, z_mos 1.50 / −2.06, p 0.075 / 0.985.
 
-### Two marks looked at more closely
-
-On `auto_grown_20250929222256117`, reverse, around rows 2330–2560 and columns
-2070–2550, there are two stroke-like marks about 2 mm tall. **They are not a letter
-claim.** They were picked by eye out of 14 maps full of similar blobs.
-
-![The two marks in three models](pherc1203-marks.png)
-
-*6.0 × 4.8 mm crop, reverse on top. Readers 0.2 to 0.75, Studio 0.1 to 0.95.*
-
-| check | outcome |
-|---|---|
-| Reader V3, tile grid moved by 96 px | same shapes (r = 0.96 over the crop) |
-| Reader V4 | signal in the same places, different shapes (r = 0.80) |
-| forward direction | also bright at the second mark, as a solid blob |
-| raw CT | the second mark lies on a dense, cracked patch beside a break in the sheet |
-| Studio (different model family) | signal in the same places, different shapes (r = 0.59 with V3, 0.67 with V4) |
-
-So something physical is there, and all three models react to it, but they do not
-agree on a letter shape. That agreement is not special: over the whole of
-`…30104534929`, which has no readable text, V3 and V4 agree equally well (r = 0.86
-forward, 0.80 reverse). Studio's agreement on ordinary surface was not measured. The place is worth a better surface and a wider Studio crop.
-
 ## First reading: one surface, not levelled (2026-12-28)
 
 ![Reader V3 and V4, both directions](pherc1203-readers.png)
@@ -110,7 +87,7 @@ with the grid should not be trusted.
 - Everything here was read on the volume of August 2025. A new reconstruction of the
   same scan was published on 2026-12-23 and has not been read here yet.
 - No mesh was checked against the true sheet surface.
-- Reader V4 has read two surfaces and the crop with the two marks, not all seven.
+- Reader V4 has read two of the surfaces, not all seven.
 - The line test has little power at this size (R7), so a negative is weak.
 - Studio would take many hours on this CPU for the full area.
 - PHerc1203 is not in the published training lists of Reader V2/V3. ink-sdk's

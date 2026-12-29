@@ -9,7 +9,7 @@ script here reproduces them.
 | `domenicor046/reader-v2-labels` | which benchmark segments those models trained on | MIT per its card | done |
 | [ink-sdk](https://github.com/LimeGS/ink-sdk) `74a8217` (Wainer, Camillo) | run Reader V3/V4 on our PHerc1203 render, both layer directions ([result](PHERC1203_READING.md)) | MIT | done |
 | [inkrepro](https://github.com/rodriguescarson/inkrepro) `462f5ba`, `levelling/` | level meshes before reading, vendored in `third_party/inkrepro` ([result](PHERC1203_READING.md)) | MIT | done |
-| [Studio](https://github.com/priyankaranke/vesuvius-studio-multiscroll-cpt) `bf66f75` (Aranke) | second model family on PHerc1203 | code MIT, weights CC BY-NC 4.0 | one 512 × 640 px crop; full areas need a GPU |
+| [Studio](https://github.com/priyankaranke/vesuvius-studio-multiscroll-cpt) `bf66f75` (Aranke) | second model family on PHerc1203 | code MIT, weights CC BY-NC 4.0 | control crops on CPU; full areas on a rented GPU, in progress |
 | ATLAS-15k (Lerognon) | more PHerc1203 surface (812 patches) | unclear: MIT on its card, CC BY-NC 4.0 elsewhere | blocked: Hugging Face rate-limits this machine without a login |
 | [ScribblePU](https://github.com/DomRusso2/scribble-pu) `de1c223` (Russo) | redo the R9 label experiment on one scan | MIT | later |
 | [Reader V5](https://github.com/DomRusso2/reader-v5) `6b9b3d2` (Russo) | 3D reader that finds the ink depth; next on the levelled PHerc1203 surfaces | code MIT, weights CC BY-NC 4.0 | next |
