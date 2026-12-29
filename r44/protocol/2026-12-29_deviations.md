@@ -49,3 +49,8 @@ The 92 sites had not been read with voids by any r44 or r45 model, but they were
 
 On PHerc0841 (47 and 92 sites) the void templates were drawn from PHerc1203 bands A, B and C, but band A is the band used in training, so about half of those tests used templates from the training band. The PHerc0009B tests used band C only and are not affected; neither is the comparison with the scroll's own voids.
 Check (`evaluation/check_donor_bands.py`, `results/check_donor_bands.txt`), not planned beforehand: with templates from bands B and C only, A1 minus A0 at 80 % of ink stays between -0.23 and -0.45, and all 8 intervals exclude zero (both seeds, both sides, 47 and 92 sites).
+
+## The PHerc0009B test segment is not physically held out, found 2026-12-29 08:20 UTC, after the release
+
+Segment 20250919125754 is in no training set of ours, but other PHerc0009B training segments follow the same papyrus or its neighbours. In scan coordinates 10 of the 38 test sites lie, at the median, less than 6 voxels from supervised training papyrus, and 27 less than 21 (the depth of the volumes). A1 and A0 share that exposure, so their difference stays fair, but the absolute values, AUC and blank on this scroll are not those of unseen papyrus.
+No ink-free void cell pasted in training is near a test site (nearest: 382 voxels, about 3.3 mm). Checks not planned beforehand: on the 11 sites at 21 voxels or more (median), A1 minus A0 is -0.28 / -0.51 (seed 42) and -0.28 / -0.43 (seed 43), recto / verso, all intervals excluding zero. PHerc0841, the confirmation, is in no training set.
