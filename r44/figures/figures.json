@@ -1,0 +1,86 @@
+{
+ "voids_PHerc0009B_median.png": {
+  "scroll": "PHerc0009B",
+  "rule": "median",
+  "site": 12,
+  "score": 0.0,
+  "n_sites": 38,
+  "responses": {
+   "Argus V3": {
+    "recto": 0.3098,
+    "verso": 0.4947
+   },
+   "A0 (control)": {
+    "recto": 0.3536,
+    "verso": 0.1646
+   },
+   "A1 (voids)": {
+    "recto": 0.0,
+    "verso": 0.0
+   }
+  }
+ },
+ "voids_PHerc0009B_worst.png": {
+  "scroll": "PHerc0009B",
+  "rule": "worst",
+  "site": 37,
+  "score": 0.0927,
+  "n_sites": 38,
+  "responses": {
+   "Argus V3": {
+    "recto": 0.9964,
+    "verso": 0.0
+   },
+   "A0 (control)": {
+    "recto": 0.8905,
+    "verso": 0.001
+   },
+   "A1 (voids)": {
+    "recto": 0.1855,
+    "verso": 0.0
+   }
+  }
+ },
+ "voids_PHerc0841_median.png": {
+  "scroll": "PHerc0841",
+  "rule": "median",
+  "site": 8,
+  "score": 0.0089,
+  "n_sites": 47,
+  "responses": {
+   "Argus V3": {
+    "recto": 0.6692,
+    "verso": -0.3177
+   },
+   "A0 (control)": {
+    "recto": 0.3641,
+    "verso": -0.0637
+   },
+   "A1 (voids)": {
+    "recto": -0.0022,
+    "verso": 0.02
+   }
+  }
+ },
+ "voids_PHerc0841_worst.png": {
+  "scroll": "PHerc0841",
+  "rule": "worst",
+  "site": 10,
+  "score": 0.6175,
+  "n_sites": 47,
+  "responses": {
+   "Argus V3": {
+    "recto": 0.2339,
+    "verso": 0.8457
+   },
+   "A0 (control)": {
+    "recto": 0.1432,
+    "verso": 0.6028
+   },
+   "A1 (voids)": {
+    "recto": 0.745,
+    "verso": 0.4899
+   }
+  }
+ }
+}

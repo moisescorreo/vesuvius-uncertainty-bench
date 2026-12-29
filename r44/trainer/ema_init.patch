@@ -1,0 +1,14 @@
+--- a/vesuvius/src/vesuvius/ink_detection/training/train.py
++++ b/vesuvius/src/vesuvius/ink_detection/training/train.py
+@@ -674,6 +674,11 @@
+         accelerator.print(
+             f"Loaded checkpoint '{request.checkpoint_path}'{suffix}"
+         )
++        # r44 patch: with weights_only the EMA copy was made before loading the
++        # checkpoint and would start from the random He init; sync it to the loaded weights.
++        if ema_model is not None and weights_only:
++            ema_model.load_state_dict(unwrapped_model.state_dict())
++            accelerator.print("r44: EMA initialised from the loaded checkpoint weights")
+ 
+     fixed_batch_sampler = policy.batch_sampler
+     gradient_health = {
