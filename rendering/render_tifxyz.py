@@ -80,7 +80,9 @@ def http_get(url, retries=5, timeout=180):
 
 # ------------------------------------------------------------------ tifxyz
 def load_tifxyz(prefix, cache_dir=None):
-    """Download (and cache) x/y/z.tif + meta.json. Returns (points, meta).
+    """Load x/y/z.tif + meta.json from the bucket (cached) or a local folder.
+
+    Returns (points, meta).
 
     `points` is (rows, cols, 3) in (x, y, z) order, with the -1.0 sentinel
     already mapped to NaN -- exactly what vc_render_tifxyz does right after
@@ -88,6 +90,13 @@ def load_tifxyz(prefix, cache_dir=None):
     """
     import tifffile
 
+    if os.path.isdir(prefix):                       # local mesh, e.g. levelled
+        with open(os.path.join(prefix, "meta.json")) as fh:
+            meta = json.load(fh)
+        pts = np.stack([tifffile.imread(os.path.join(prefix, f"{a}.tif"))
+                        .astype(np.float32) for a in "xyz"], -1)
+        pts[pts[..., 0] == -1.0] = np.nan
+        return pts, meta
     base = S3 + prefix.rstrip("/") + "/"
     meta = json.loads(http_get(base + "meta.json"))
     planes = []

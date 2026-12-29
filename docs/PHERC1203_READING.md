@@ -1,8 +1,64 @@
-# PHerc1203: first reading with Reader V3 and V4 (2026-12-28)
+# PHerc1203 with Reader V3 and V4
 
-**Result: no legible text.** Neither model shows letters or line rhythm on this
-surface, in either layer direction. This is inconclusive, not evidence that the
-surface is blank: see Limits.
+**Result: no legible text** on seven surfaces, about 64 cm², in either layer direction.
+This is inconclusive, not evidence that they are blank: see Limits.
+
+## Second reading: seven levelled surfaces (2026-12-29)
+
+**Still no legible text**, on about 64 cm² of distinct surface.
+
+![Reader V3 on seven levelled surfaces, both directions](pherc1203-levelled.png)
+
+*Reader V3 ink probability, 0.2 (black) to 0.7 (white), each surface forward and reverse.*
+
+The seven largest PHerc1203 meshes in the public bucket were turned so that the
+scroll axis runs down the image (`third_party/inkrepro/level_tifxyz.py`), then
+rendered and read in both directions. Four of them were 37 to 44 degrees off, an
+angle at which inkrepro reports that Reader V3 loses most strokes. After
+levelling all are within 0.1 degrees.
+
+| mesh | was off by | cm² | % pixels > 0.5, fwd / rev | tested, mm | z_mos, fwd / rev | p, fwd / rev |
+|---|---|---|---|---|---|---|
+| `auto_grown_20251005230830031` | 12.0° | 14.7 | 0.7 / 1.6 | 29.4 × 29.7 | −0.41 / 0.66 | 0.635 / 0.245 |
+| `auto_grown_20250930104534929` | 40.0° | 7.8 | 7.1 / 3.0 | 25.3 × 25.3 | 1.01 / −0.27 | 0.145 / 0.555 |
+| `auto_grown_20251005230118636` | 39.8° | 7.4 | 0.9 / 1.3 | 17.1 × 20.7 | −1.30 / 1.73 | 0.920 / 0.060 |
+| `auto_grown_20250929222256117` | 36.7° | 7.1 | 7.7 / 3.3 | 21.6 × 23.5 | −0.68 / 1.20 | 0.740 / 0.105 |
+| `auto_grown_20250930000321811` | 43.8° | 6.8 | 3.4 / 3.7 | 23.7 × 19.5 | −0.82 / −0.33 | 0.795 / 0.595 |
+| `auto_grown_20251005231446965` | 12.8° | 11.4 | 0.6 / 0.7 | 24.3 × 24.0 | −1.64 / 0.07 | 0.965 / 0.455 |
+| `auto_grown_20251005221856743` | 5.3° | 10.7 | 3.3 / 4.4 | 22.9 × 23.2 | 1.60 / −2.92 | 0.075 / 1.000 |
+
+All 14 line tests are negative (`scripts/judge_ink_map.py`; a claim needs
+`z_mos` >= 3 and p <= 0.01). Areas sum to 65.7 cm²; two meshes share 16 % of their
+surface. Bright haze remains on `…30104534929` and `…29222256117` after
+levelling; they were not read unlevelled, so its effect on them is unknown.
+
+Reader V4 on `…30104534929`: no legible
+text, bright streaks along the fibres and folds, z_mos 1.50 / −2.06, p 0.075 / 0.985.
+
+### Two marks looked at more closely
+
+On `auto_grown_20250929222256117`, reverse, around rows 2330–2560 and columns
+2070–2550, there are two stroke-like marks about 2 mm tall. **They are not a letter
+claim.** They were picked by eye out of 14 maps full of similar blobs.
+
+![The two marks in three models](pherc1203-marks.png)
+
+*6.0 × 4.8 mm crop, reverse on top. Readers 0.2 to 0.75, Studio 0.1 to 0.95.*
+
+| check | outcome |
+|---|---|
+| Reader V3, tile grid moved by 96 px | same shapes (r = 0.96 over the crop) |
+| Reader V4 | signal in the same places, different shapes (r = 0.80) |
+| forward direction | also bright at the second mark, as a solid blob |
+| raw CT | the second mark lies on a dense, cracked patch beside a break in the sheet |
+| Studio (different model family) | signal in the same places, different shapes (r = 0.59 with V3, 0.67 with V4) |
+
+So something physical is there, and all three models react to it, but they do not
+agree on a letter shape. That agreement is not special: over the whole of
+`…30104534929`, which has no readable text, V3 and V4 agree equally well (r = 0.86
+forward, 0.80 reverse). Studio's agreement on ordinary surface was not measured. The place is worth a better surface and a wider Studio crop.
+
+## First reading: one surface, not levelled (2026-12-28)
 
 ![Reader V3 and V4, both directions](pherc1203-readers.png)
 
@@ -51,13 +107,24 @@ with the grid should not be trusted.
 
 ## Limits
 
-- One mesh, not levelled, not checked against the true sheet surface.
+- No mesh was checked against the true sheet surface.
+- Reader V4 has read two surfaces and the crop with the two marks, not all seven.
 - The line test has little power at this size (R7), so a negative is weak.
-- Studio runs here, but the full area would take hours on this CPU. Not run.
+- Studio would take many hours on this CPU for the full area.
 - PHerc1203 is not in the published training lists of Reader V2/V3. ink-sdk's
   registry records its status as unknown.
 
 ## Reproduce
+
+Levelled surfaces: download the mesh folder, level it, point a copy of the recipe's
+`mesh_prefix` at the result (drop `expected`), then render, export and read as below.
+
+```bash
+python third_party/inkrepro/level_tifxyz.py <mesh folder> work/levelled.tifxyz
+python scripts/judge_ink_map.py --mask <mask.npy> --ink <probability.npy>
+```
+
+First surface:
 
 ```bash
 python scripts/render_surface.py render --recipe rendering/recipes/PHerc1203_29mm.json --out work/p1203

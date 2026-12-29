@@ -1,4 +1,5 @@
 """Offline tests: python -m unittest discover tests"""
+import json
 import os
 import sys
 import tempfile
@@ -49,6 +50,33 @@ class ChunkCache(unittest.TestCase):
     def test_old_zero_byte_cache_entry_is_refetched(self):
         open(self.v._path(0, 0, 0), "wb").close()
         self.assertIsNotNone(self.chunk(return_value=bytes(range(8)))[0])
+
+
+class LocalMesh(unittest.TestCase):
+    def test_local_folder_is_read_without_network(self):
+        import tifffile
+        with tempfile.TemporaryDirectory() as d:
+            for i, a in enumerate("xyz"):
+                m = np.full((2, 3), i + 1.0, "f4")
+                m[0, 0] = -1
+                tifffile.imwrite(os.path.join(d, a + ".tif"), m)
+            with open(os.path.join(d, "meta.json"), "w") as fh:
+                json.dump({"scale": [0.05, 0.05]}, fh)
+            with mock.patch.object(R, "http_get", side_effect=AssertionError):
+                pts, meta = R.load_tifxyz(d)
+        self.assertEqual(pts.shape, (2, 3, 3))
+        self.assertTrue(np.isnan(pts[0, 0]).all())
+        self.assertEqual(list(pts[1, 1]), [1, 2, 3])
+        self.assertEqual(meta["scale"], [0.05, 0.05])
+
+
+class LargestRectangle(unittest.TestCase):
+    def test_box(self):
+        from scripts.judge_ink_map import largest_rectangle
+        ok = np.zeros((6, 8), bool)
+        ok[1:5, 2:7] = True
+        ok[0, 0] = True
+        self.assertEqual(largest_rectangle(ok), (1, 5, 2, 7))
 
 
 if __name__ == "__main__":
