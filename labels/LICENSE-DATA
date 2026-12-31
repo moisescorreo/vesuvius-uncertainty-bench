@@ -25,7 +25,7 @@ They are a transformation of two upstream sources:
 1. **EduceLab-Scrolls** — the X-ray micro-CT scan data of the Herculaneum
    papyri, from which the surface volumes and meshes derive.
 2. **Vesuvius Challenge open data** — the published ink-detection model outputs
-   (model checkpoint `20260417190342`, recipe `new_canon_autoresearch_recipe`)
+   (model checkpoints `20260417190342`, recipe `new_canon_autoresearch_recipe`, and, for `gold113/20250628074500` only, `20260709123958`)
    and the `tifxyz` meshes used to place them on the coarse grid.
 
 Because these are derivative works, **the terms of both upstream sources apply
@@ -74,7 +74,7 @@ repository cannot grant it.
 
 These labels are **model output, not human ground truth**, and they were
 produced by a generator running outside its calibration regime. The full
-provenance audit is in `../audit/REPORT.md`; the measured quality caveats
+provenance audit is in `../audit/README.md`; the measured quality caveats
 (blob merging in `gold113`, dropped inference tiles, non-binary thresholds) are
 in `../benchmark/README.md`. Use them as a benchmark of *agreement with the
 current public state of the art*, not as truth.

@@ -9,6 +9,15 @@ join to JSON.
 
 ---
 
+> **Update, 2026-12-28.** The text below describes the catalogue in August 2026.
+> Since then four generators that run natively at 8.64 µm / 116 keV
+> (`ink9um-hybrid3d2d-s43-20k`, `reader-v3`, `argus-v3`, `reader-v4`) have
+> published ink on PHerc0343P, PHerc0009B and other samples. "One generator, no
+> second opinion" and "no published ink for PHerc0009B" are no longer true. What
+> still holds is about the labels shipped here: `gold116` comes from one model
+> that never saw 116 keV data. The script checks that and prints the rest as
+> notes.
+
 ## Why this matters
 
 If you evaluate an ink detector at 113 or 116 keV, the only supervision
@@ -185,12 +194,9 @@ reopens distillation against gen2 as a training target. Not run.
 python scripts/audit_provenance.py --fetch --out audit/data/provenance_live.json
 ```
 
-C-A1/C-A2/C-A3 print PASS or FAIL against the live catalogue. C-A1 is scoped to
-the **116 keV corpus** (`PHerc0343P`), which is where "no second opinion exists"
-actually bites; generators appearing elsewhere are printed as a `[note]`, not a
-failure, together with the samples where two-generator agreement has become
-measurable. **A FAIL on C-A1 would be excellent news** — it would mean a second
-opinion now exists at 116 keV, and the printed table would say whose.
+C-A1/C-A2/C-A3 print PASS or FAIL against the live catalogue. C-A1 and C-A2 are
+scoped to the labels shipped in `gold116`; any other generator in the catalogue
+is printed as a `[note]`.
 
 Gotcha handled in `audit/provenance.py`: `metadata.json` is gzip-compressed but
 served without a `Content-Encoding` header, so `requests.get(...).json()`

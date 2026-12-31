@@ -1,0 +1,3 @@
+# For `scripts/build_labels.py --rebuild` (INTER_AREA resize).
+-r requirements.txt
+opencv-python-headless==5.0.0.93

@@ -56,7 +56,7 @@ NUM_SLICES = 31
 SLICE_STEP = 1.0
 FLIP_NORMALS = True
 CHUNK = 128
-GB = 1024.0 ** 3
+GB = 1e9          # decimal, the unit every size in the docs is quoted in
 
 
 # --------------------------------------------------------------------- net
@@ -80,7 +80,9 @@ def http_get(url, retries=5, timeout=180):
 
 # ------------------------------------------------------------------ tifxyz
 def load_tifxyz(prefix, cache_dir=None):
-    """Download (and cache) x/y/z.tif + meta.json. Returns (points, meta).
+    """Load x/y/z.tif + meta.json from the bucket (cached) or a local folder.
+
+    Returns (points, meta).
 
     `points` is (rows, cols, 3) in (x, y, z) order, with the -1.0 sentinel
     already mapped to NaN -- exactly what vc_render_tifxyz does right after
@@ -88,6 +90,13 @@ def load_tifxyz(prefix, cache_dir=None):
     """
     import tifffile
 
+    if os.path.isdir(prefix):                       # local mesh, e.g. levelled
+        with open(os.path.join(prefix, "meta.json")) as fh:
+            meta = json.load(fh)
+        pts = np.stack([tifffile.imread(os.path.join(prefix, f"{a}.tif"))
+                        .astype(np.float32) for a in "xyz"], -1)
+        pts[pts[..., 0] == -1.0] = np.nan
+        return pts, meta
     base = S3 + prefix.rstrip("/") + "/"
     meta = json.loads(http_get(base + "meta.json"))
     planes = []
@@ -249,6 +258,12 @@ class RawVolume:
     `allowed` restricts fetches to a precomputed key set; blocked chunks are
     served as fill, which is exactly what the volume itself returns for absent
     chunks -- hence bit-identical output when the set is the exact shell.
+
+    Only a 404 means "absent". Any other failure (timeout, 5xx, reset) raises:
+    treating it as absence would write a silent hole into the render and cache
+    it for every later run. Confirmed absences are remembered as `.absent`
+    files; zero-byte `.bin` files, which older versions wrote for BOTH cases,
+    are ignored and fetched again.
     """
 
     def __init__(self, prefix, cache_dir, threads=16, allowed=None):
@@ -287,16 +302,22 @@ class RawVolume:
                 self.n_blocked += 1
             return None
         p = self._path(iz, iy, ix)
-        if os.path.exists(p):
+        gone = p[:-len(".bin")] + ".absent"
+        if os.path.exists(gone):
+            with self._lock:
+                self.n_absent += 1
+            return None
+        if os.path.exists(p) and os.path.getsize(p) > 0:
             with self._lock:
                 self.n_cached += 1
-            b = np.fromfile(p, dtype=self.dtype)
-            return None if b.size == 0 else b.reshape(self.chunks)
+            return np.fromfile(p, dtype=self.dtype).reshape(self.chunks)
         url = f"{self.base}{self.sep.join(map(str, (iz, iy, ix)))}"
         try:
-            raw = http_get(url, retries=3)
-        except Exception:                                       # noqa: BLE001
-            open(p, "wb").close()          # memoise absence as a 0-byte file
+            raw = http_get(url)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            open(gone, "wb").close()
             with self._lock:
                 self.n_absent += 1
             return None

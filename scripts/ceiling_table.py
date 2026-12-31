@@ -5,9 +5,10 @@
     python scripts/ceiling_table.py --per-segment   # every reader x segment
     python scripts/ceiling_table.py --format md     # markdown, for pasting
 
-Reads `benchmark/data/ceiling_gold116.json`, produced by
-`scripts/evaluate_readers.py` on the eight PHerc0343P segments at
+Reads `benchmark/data/ceiling_gold116.json`, measured in August 2026 on the eight PHerc0343P segments at
 8.640 um / 116 keV. No network, no GPU, instant.
+The inference code behind it is not shipped. For models published since, run
+`scripts/evaluate_published_readers.py`.
 
 How to read it
 --------------
@@ -81,7 +82,7 @@ def main():
     rows.sort(key=lambda r: -r["auc"])
     base = next((r["auc"] for r in rows if r["reader"] == "mean_z"), None)
 
-    print("CEILING OF PUBLIC READERS AT 116 keV, AGAINST AN INDEPENDENT LABEL")
+    print("PUBLIC READERS AT 116 keV, AUGUST 2026 SNAPSHOT (newer models: evaluate_published_readers.py)")
     print(f"corpus: gold116, {meta['n_seg']} segments of PHerc0343P at "
           f"8.640 um / 116 keV, {meta['cel_px']} px cells")
     print(f"geometry: scale={meta['escala']}, dz={meta['dz']}; "
@@ -118,7 +119,7 @@ def main():
         print(f"largest margin over the floor              : {margin:+.4f} "
               f"(vs a between-segment sd of "
               f"{max(r['auc_sd'] for r in rows):.4f})")
-        print("\nCEILING: AUC ~0.57 +- 0.04 off-holdout; no checkpoint separates from")
+        print("\nAUGUST 2026: AUC ~0.57 +- 0.04 off-holdout; no checkpoint separates from")
         print("the substrate floor by more than the segment-to-segment scatter.")
         print("On the one clean-text segment the best reader reaches "
               f"{max((r['ho_auc'] or 0) for r in rows):.4f}.")

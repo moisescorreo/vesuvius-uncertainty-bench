@@ -152,6 +152,10 @@ def cmd_render(a):
         "name": name, "mesh": rec["mesh_prefix"], "volume": rec["volume_prefix"],
         "shape": [nz, H, W], "num_slices": nz,
         "slice_step": rec.get("slice_step", 1.0), "flip_normals": True,
+        # Same order as the Challenge surface volumes (checked by `validate`).
+        # vc_render_tifxyz output is reported to be the reverse; readers are
+        # direction-sensitive, so run both.
+        "layer_order": "official-surface-volume",
         "render_scale": rec.get("render_scale", 1.0),
         "frac_valid": round(float((mask > 0).mean()), 4),
         "chunks_fetched": vol.n_fetched, "chunks_cached": vol.n_cached,
@@ -170,6 +174,25 @@ def cmd_render(a):
                        ("download_GB", meta_out["download_GB"])):
             if k in exp:
                 print(f"  {k:<16} expected {exp[k]}   got {got}")
+    return 0
+
+
+def cmd_export(a):
+    """Write a render as an OME-Zarr-style group (level 0, zarr v2, ZYX uint8).
+
+    That is the input inference tools such as ink-sdk take. Layers keep the
+    order of the Challenge's own surface volumes.
+    """
+    import zarr
+    sv = np.load(a.npy, mmap_mode="r")
+    g = zarr.open_group(a.out, mode="w", zarr_format=2)
+    z = g.create_array("0", shape=sv.shape, chunks=(sv.shape[0], 256, 256),
+                       dtype="u1", chunk_key_encoding={"name": "v2",
+                                                       "separator": "/"})
+    for y in range(0, sv.shape[1], 256):
+        z[:, y:y + 256] = np.asarray(sv[:, y:y + 256])
+    g.attrs["layer_order"] = "official-surface-volume"
+    print(f"wrote {a.out}  {sv.shape}")
     return 0
 
 
@@ -215,9 +238,9 @@ def cmd_validate(a):
     import zarr
     seg_base = a.segment.split("-")[0]
     mesh = (f"{a.sample}/segments/{a.segment}/mesh/"
-            f"{seg_base}-on-{a.vol_id}-{a.um}.tifxyz")
+            f"{seg_base}-on-{a.vol_id}-{a.um}um.tifxyz")
     official = (f"{a.sample}/segments/{a.segment}/surface-volumes/"
-                f"{a.um}-{a.suffix}-volume-{a.vol_id}.zarr")
+                f"{a.um}um-{a.suffix}-volume-{a.vol_id}.zarr")
     vol_pref = a.volume or f"{a.sample}/volumes/{a.vol_id}-{a.um:.3f}um-{a.suffix}-masked.zarr"
     work = a.work or os.path.join("work", "validate", a.segment)
     os.makedirs(work, exist_ok=True)
@@ -282,6 +305,10 @@ def main():
             p.add_argument("--y0", type=int, default=None)
             p.add_argument("--x0", type=int, default=None)
 
+    p = sub.add_parser("export", help="render .npy -> zarr group for ink-sdk")
+    p.add_argument("--npy", required=True)
+    p.add_argument("--out", required=True)
+
     p = sub.add_parser("validate")
     p.add_argument("--sample", required=True)
     p.add_argument("--segment", required=True)
@@ -296,7 +323,7 @@ def main():
 
     a = ap.parse_args()
     return {"plan": cmd_plan, "render": cmd_render,
-            "verify-lock": cmd_verify_lock, "validate": cmd_validate}[a.cmd](a)
+            "verify-lock": cmd_verify_lock, "export": cmd_export, "validate": cmd_validate}[a.cmd](a)
 
 
 if __name__ == "__main__":

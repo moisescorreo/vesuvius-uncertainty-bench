@@ -1,7 +1,6 @@
 # Case study: four instrument failures caught before a number was published
 
-The Challenge's 2026 open problems argue that *"better diagnostics matter just
-as much as better models"*. This is what that costs, and what it buys.
+This is what careful diagnostics cost, and what they buy.
 
 Between rounds 19 and 27 we built a line-rhythm judge, pointed it at real
 material, and **published no result about that material** — because each time
@@ -49,8 +48,8 @@ killed a conclusion we had already written down.
 
 The tooling in this repository is the part of that programme that generalises:
 the judges (`validation/`) with their false-positive rates bounded on real
-substrate, the null-model comparison showing the standard permutation null is
-unsafe above 100 keV, and the power curves that say when a negative result is
+substrate, the null-model comparison showing the row-permutation null is
+unsafe, and the power curves that say when a negative result is
 *inconclusive by construction* rather than informative.
 
 ## Record

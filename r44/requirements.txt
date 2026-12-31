@@ -1,0 +1,18 @@
+# Python 3.14.11 (training and evaluation), CUDA 12.8 wheels
+torch==2.11.0
+torchvision==0.26.0
+numpy==2.5.2
+scipy==1.18.0
+zarr==3.3.0
+numcodecs==0.16.5
+accelerate==1.16.0
+huggingface_hub==0.36.2
+psutil==7.2.2
+pytorch_optimizer==4.1.1
+safetensors==0.8.0
+timm==1.0.31
+einops==0.8.2
+matplotlib==3.11.1
+# Trainer and network: ScrollPrize/villa at the commit used, plus trainer/ema_init.patch for training only.
+# git clone https://github.com/ScrollPrize/villa && cd villa && git checkout e5707e413e61fc3e67af6b98ea5bd713fe0110d1
+# git apply ../trainer/ema_init.patch ; export PYTHONPATH=$PWD/vesuvius/src

@@ -2,8 +2,8 @@
 
 **Tools, a benchmark, and an audit for ink detection above 100 keV.**
 
-Every published ink label above 100 keV that we could find in the Vesuvius
-Challenge open data comes from **one model checkpoint**, run **outside its
+As of August 2026, every published ink label above 100 keV that we could find in
+the Vesuvius Challenge open data came from **one model checkpoint**, run **outside its
 calibration regime**. This repository provides the tooling to work with that
 material honestly: a validated surface renderer that fits on a laptop, a
 labelled benchmark with a measured ceiling, and a set of statistical judges
@@ -24,7 +24,7 @@ the script that reproduces it and the file that stores it
 | Directory | What it gives you | Runs on |
 |---|---|---|
 | [`rendering/`](rendering/) | Surface renderer from `tifxyz` + OME-Zarr, validated to median per-layer correlation **1.00000** against official renders. Downloads only the **exact** chunk set the interpolation touches — a **3–7 GB shell out of 589–889 GB volumes**. | Laptop, CPU, no GPU |
-| [`benchmark/`](benchmark/) | `gold116` and `gold113`: 18 segments of derived, curated ink labels at 8.640 µm/116 keV and 9.362 µm/113 keV, **shipped in this repo** (42 MB), plus an evaluation harness and the measured **ceiling of 11 public readers**. | Laptop, CPU |
+| [`benchmark/`](benchmark/) | `gold116` and `gold113`: 18 segments of derived, curated ink labels at 8.640 µm/116 keV and 9.362 µm/113 keV, **shipped in this repo** (42 MB), plus an evaluation harness and the measured **scores of the public readers**. | Laptop, CPU |
 | [`validation/`](validation/) | Two line-periodicity judges with **FPR bounded on real substrate**, the null-model comparison that shows the usual permutation null is unsafe, and power-by-injection curves. | Laptop, CPU |
 | [`audit/`](audit/) | Reproducible provenance audit of the >100 keV label corpus, verified from the Challenge's own public `metadata.json`. | Laptop, network |
 
@@ -42,6 +42,9 @@ pip install -r requirements.txt
 # 1. See the ceiling of public checkpoints at 116 keV (no download, instant)
 python scripts/ceiling_table.py
 
+#    ...and how the newer published models score (downloads their ink maps)
+python scripts/evaluate_published_readers.py
+
 # 2. Verify the provenance audit against the live public catalogue
 python scripts/audit_provenance.py --fetch
 
@@ -56,6 +59,19 @@ python scripts/render_surface.py render --recipe rendering/recipes/PHerc1203_29m
 ```
 
 Every script writes JSON and prints a table. Seeds are fixed and printed.
+
+---
+
+## Latest: r44, a reader trained not to see ink in voids
+
+Argus V3 fine-tuned with pasted voids almost stops marking air gaps as ink, on two scrolls and with two seeds; an
+identical control does not. It is not a better reader overall. Results, limits, code and weights: [`r44/`](r44/README.md).
+
+## PHerc1203
+
+Reader V3, Studio and Reader V5 on seven levelled surfaces (about 64 cm²) show **no
+legible text** in either layer direction. See [`docs/PHERC1203_READING.md`](docs/PHERC1203_READING.md). Community
+work used here and planned next: [`docs/COMMUNITY.md`](docs/COMMUNITY.md).
 
 ---
 
@@ -105,8 +121,7 @@ transfer is a 2D resize to the exact target shape, with no 12-DOF registration.
 Duality is verified four ways per segment (shape ratio, grid landing, output
 grid, silhouette IoU and mean-z correlation aligned vs displaced).
 
-Evaluated against that label, **eleven public readers plus three substrate
-baselines** give, outside the one clean-text segment:
+Evaluated against that label, **eight public checkpoints, one out-of-domain 54 keV reference and three substrate baselines** give, outside the one clean-text segment:
 
 | Reader | AUC (7 seg) | ±sd | holdout AUC |
 |---|---|---|---|
@@ -117,7 +132,7 @@ baselines** give, outside the one clean-text segment:
 | `s43_040k` | 0.5609 | .0341 | 0.7106 |
 | `sd_z` (baseline) | 0.4829 | .0457 | 0.6554 |
 
-*(full 11-reader table: `python scripts/ceiling_table.py`)*
+*(full table: `python scripts/ceiling_table.py`)*
 
 **Read the ranking with its error bar.** Where a second generator's label
 exists, swapping which one supplies it moves AUC by **0.036** and `c` by
@@ -125,9 +140,27 @@ exists, swapping which one supplies it moves AUC by **0.036** and `c` by
 the top rows. The ceiling survives (the two generators agree at 0.860, above
 it); its precision does not. → [`RESULTS.md` §R11](RESULTS.md)
 
-**The ceiling of public checkpoints at 116 keV against an independent label is
-AUC 0.57 ± 0.04, and no checkpoint separates from the trivial `media_z`
-substrate baseline.** On the single segment with clean text it rises to 0.73
+**This table is a snapshot from August 2026.** Newer public models publish their
+ink maps in the Challenge catalogue
+(`python scripts/evaluate_published_readers.py`, 2026-12-28). Six of these eight
+segments, **the clean-text holdout included**, are in the training labels of
+Reader V2/V3, from which Argus V3 and Reader V4 descend. The column to read is
+the one for the two segments outside that list:
+
+| Published reader | **AUC, 2 unseen segments** | AUC, 7 seg (mostly seen) | holdout (seen) |
+|---|---|---|---|
+| `argus-v3` | **0.7679** | 0.7891 | 0.9215 |
+| `reader-v3` | **0.7637** | 0.7998 | 0.9514 |
+| `reader-v4` | **0.7605** | 0.7612 | 0.8656 |
+| best August 2026 checkpoint (`ens6`) | 0.6277 | 0.5814 | 0.7198 |
+| `ink9um-hybrid3d2d-s43-20k` | 0.5927 | 0.5648 | 0.6817 |
+| `mean_z`, recomputed as a method check | 0.5811 | 0.5758 | 0.6073 |
+
+So the August ceiling appears to be passed, but on n = 2 segments of a scroll
+those models did train on. It is not evidence of generalisation to a new scroll.
+We have not confirmed `ink9um`'s training list.
+
+**Among the August 2026 checkpoints, AUC was 0.57 ± 0.04 and none separated from the trivial `media_z` substrate baseline.** On the single segment with clean text it rises to 0.73
 and there it does beat every substrate baseline (0.60–0.67), and residualising
 against `{media_z, sd_z, amplitude}` barely dents it (0.7288 → 0.7078) — so
 the signal is real and localised, just small and rare.
@@ -138,6 +171,10 @@ Provenance is not folklore; it is in the Challenge's own catalogue.
 `scripts/audit_provenance.py --fetch` pulls
 `s3://vesuvius-challenge-open-data/metadata.json` (1.18 MB, gzipped without a
 `Content-Encoding` header — a gotcha the script handles) and verifies:
+
+*State of the catalogue in August 2026. It has since gained four generators that
+run natively at 8.64 µm / 116 keV on PHerc0343P and PHerc0009B, so the "no second
+opinion" statements below are historical. The script reports the live state.*
 
 - **A single model, `20260417190342`** (`new_canon_autoresearch_recipe`,
   ResNet3D-152 + 3D decoder, `target_resolution_um = [2.0, 3.0]`), produced
@@ -173,11 +210,12 @@ Two consequences we measured rather than argued:
 
 → [`audit/README.md`](audit/README.md)
 
-### 3b. The controlled experiment: it is the labels, not the model
+### 3b. The label experiment: suggestive, not causal
 
-Everything above is provenance and correlation. This is the causal test.
 Architecture, loss, schedule, augmentation, replay and evaluation harness held
-**fixed**; the **only** variable is which label supervises.
+**fixed**. The label source changes, **but so do the scan energy, the resolution
+and the scroll**: the human labels are Scroll 1 at 54 keV, the model-generated
+ones are other samples at 113/116 keV. The arms cannot separate those effects.
 
 | | supervision | median z per letter | cell AUC | contrast `c` |
 |---|---|---|---|---|
@@ -198,10 +236,10 @@ instead of collapsing.
 Corpus size is ruled out: `gold113` was first expanded from 10 to **38
 segments, 183.17 cm², 1015 plausible letters** before training.
 
-> **With everything but the label held fixed, letter form is learnable from
-> human labels and not from model-generated labels.** The supervision
-> bottleneck above 100 keV is the labels — which is the argument for an
-> independent benchmark rather than more training against the existing corpus.
+> **The recipe installs letter form from human labels at 54 keV and not from
+> model-generated labels at 113/116 keV.** That is consistent with the labels
+> being the bottleneck, but does not prove it: the material and energy differ
+> too. A clean test needs both label types on the same scan.
 
 → [`RESULTS.md` §R9](RESULTS.md)
 
@@ -209,9 +247,9 @@ segments, 183.17 cm², 1015 plausible letters** before training.
 
 This is the part we would most like other teams to take.
 
-**The permutation null is not safe above 100 keV.** Permuting the z-order of a
-surface volume leaves the xy structure of the substrate intact, so a periodicity
-statistic computed against it sees the substrate as signal. On *bare substrate
+**The row-permutation null is not safe.** It destroys short-range correlation,
+so any smooth field looks periodic against it, including synthetic noise with no
+papyrus (`z_perm` up to 13.4; `null_comparison.py --noise-control`). On *bare substrate
 with no text*:
 
 | Substrate | Energy | max `z_perm` | max `z_mos` (mosaic null) |
@@ -296,22 +334,21 @@ We would rather you find these here than in a footnote.
 5. **Small n where it matters.** One clean-text segment at 116 keV, two at
    113 keV; the reader and z-window were selected on those same segments, so
    the reported contrast is slightly optimistic.
-6. **The ceiling table is for frozen public checkpoints.** It is a statement
-   about what is publicly available today, not a claim that 116 keV ink
+6. **The ceiling table is for frozen public checkpoints.** It is a
+   statement about what was publicly available in August 2026, not a claim that 116 keV ink
    detection is impossible.
 
 ---
 
 ## Reproducibility
 
-- Python **3.11+** (developed on 3.14), dependencies pinned in
+- Python **3.12+** (developed on 3.14), dependencies pinned in
   [`requirements.txt`](requirements.txt).
 - All seeds are fixed in code and echoed into every output JSON.
 - Every claim maps to a script, a seed and an expected checksum in
   [`docs/CLAIMS.md`](docs/CLAIMS.md); `python scripts/verify_checksums.py`
   checks the shipped artifacts.
-- **No Docker image.** The dependency set is four pure wheels
-  (`numpy`, `scipy`, `zarr`, `requests`) plus optional `tifffile`/`matplotlib`;
+- **No Docker image.** The dependency set is a short list of wheels;
   a pinned `requirements.txt` reproduces it in under a minute, and containerising
   it would add more surface than it removes. Stated explicitly so the omission
   is a decision, not an oversight.
